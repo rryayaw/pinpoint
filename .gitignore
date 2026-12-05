@@ -1,0 +1,17 @@
+# Local environment and caches (all kept inside the project, never committed)
+.venv/
+.cache/
+
+# Datasets and training runs (large, reproducible from scripts)
+data/
+runs/
+
+# Model weights
+*.pt
+*.onnx
+
+# OS / editor
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
