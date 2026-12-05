@@ -1,0 +1,10 @@
+# Direct dependencies, pinned to the versions installed on 2026-12-05
+# (Python 3.12.16, macOS Apple Silicon). Full transitive pins: requirements.lock.txt
+# Setup:  source env.sh && uv venv --python 3.12 .venv && source .venv/bin/activate && uv pip install -r requirements.txt
+torch==2.15.0
+torchvision==0.29.2
+ultralytics==8.4.227
+opencv-python==5.1.0.95
+matplotlib==3.11.2
+pandas==3.1.2
+huggingface-hub==2.6.0
