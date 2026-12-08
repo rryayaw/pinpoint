@@ -1,0 +1,98 @@
+{
+  "ultralytics_classes": {
+    "0": "open",
+    "1": "short",
+    "2": "mousebite",
+    "3": "spur",
+    "4": "copper",
+    "5": "pin-hole"
+  },
+  "problems": [],
+  "splits": {
+    "train": {
+      "images": 850,
+      "boxes": 6066,
+      "boxes_per_image": {
+        "min": 1,
+        "mean": 7.14,
+        "max": 15
+      },
+      "per_class": {
+        "mousebite": 1236,
+        "spur": 1014,
+        "copper": 888,
+        "pin-hole": 873,
+        "open": 1143,
+        "short": 912
+      },
+      "groups": {
+        "group20085": 291,
+        "group13000": 198,
+        "group00041": 200,
+        "group92000": 111,
+        "group44000": 50
+      },
+      "seen_layout_images": 850
+    },
+    "val": {
+      "images": 150,
+      "boxes": 807,
+      "boxes_per_image": {
+        "min": 1,
+        "mean": 5.38,
+        "max": 10
+      },
+      "per_class": {
+        "open": 140,
+        "short": 116,
+        "mousebite": 143,
+        "spur": 128,
+        "pin-hole": 158,
+        "copper": 122
+      },
+      "groups": {
+        "group77000": 100,
+        "group50600": 50
+      },
+      "seen_layout_images": 0
+    },
+    "test": {
+      "images": 500,
+      "boxes": 3140,
+      "boxes_per_image": {
+        "min": 2,
+        "mean": 6.28,
+        "max": 13
+      },
+      "per_class": {
+        "open": 659,
+        "short": 478,
+        "mousebite": 586,
+        "spur": 483,
+        "copper": 464,
+        "pin-hole": 470
+      },
+      "groups": {
+        "group20085": 34,
+        "group13000": 18,
+        "group00041": 21,
+        "group77000": 7,
+        "group92000": 9,
+        "group50600": 29,
+        "group44000": 50,
+        "group90100": 74,
+        "group12100": 146,
+        "group12300": 98,
+        "group12000": 14
+      },
+      "seen_layout_images": 132
+    }
+  },
+  "box_long_side_px": {
+    "min": 20.0,
+    "median": 38.0,
+    "p90": 58.0,
+    "max": 173.00032000000002
+  },
+  "total_boxes": 10013
+}
