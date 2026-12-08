@@ -1,0 +1,14 @@
+# E-final (DeepPCB): E08b recipe trained on train + val (1,000 images). Reference-aware inputs
+# with templates randomly shifted <= 2 px (data/yolo/deeppcb_ref_shift2, src/prepare_deeppcb_ref.py --max-shift 2).
+# val is listed only because Ultralytics needs one; it is part of training, so use last.pt, not best.pt.
+path: data/yolo/deeppcb_ref_shift2
+train: [images/train, images/val]
+val: images/val
+test: images/test
+names:
+  0: open
+  1: short
+  2: mousebite
+  3: spur
+  4: copper
+  5: pin-hole
