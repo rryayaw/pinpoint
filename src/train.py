@@ -45,6 +45,7 @@ def main():
     ap.add_argument("--patience", type=int, default=5)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="mps")
+    ap.add_argument("--resume", action="store_true", help="continue an interrupted run from runs/<id>/weights/last.pt")
     args, extra = ap.parse_known_args()
     extra = dict(e.split("=", 1) for e in extra)
     extra = {k: parse_value(v) for k, v in extra.items()}
@@ -61,9 +62,11 @@ def main():
                project=str(ROOT / "runs"), name=args.id, exist_ok=True, plots=True, **extra)
     print("training", model_path, cfg)
 
-    model = YOLO(str(model_path))
     t0 = time.perf_counter()
-    model.train(**cfg)
+    if args.resume:  # Ultralytics restores the original arguments from the checkpoint
+        YOLO(str(run_dir / "weights" / "last.pt")).train(resume=True)
+    else:
+        YOLO(str(model_path)).train(**cfg)
     minutes = (time.perf_counter() - t0) / 60
 
     df = pd.read_csv(run_dir / "results.csv")
@@ -75,7 +78,9 @@ def main():
         "config": {k: v for k, v in cfg.items() if k not in ("project", "name", "exist_ok")},
         "env": {"python": platform.python_version(), "torch": torch.__version__,
                 "ultralytics": ultralytics.__version__, "device": args.device},
-        "train_minutes": round(minutes, 1),
+        # Ultralytics logs cumulative training seconds per epoch; this also covers resumed runs
+        "train_minutes": round(float(df["time"].iloc[-1]) / 60 if "time" in df else minutes, 1),
+        "resumed": args.resume,
         "epochs_run": int(len(df)),
         "best_epoch": int(best["epoch"]),
         "val_at_best": {
