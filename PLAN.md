@@ -106,7 +106,7 @@ On the E03 model, `evaluate.py` produces:
 
 **Done when:** a results table with DeepPCB and PKU mAP50 side by side is in `logs.md`.
 
-> In progress 2026-12-08: data built (board-disjoint, 0.27 GB at JPEG q80). E04 zero-shot = 0.000 mAP50. E05 training.
+> ✅ 2026-12-08: data built (board-disjoint, 0.27 GB at JPEG q80). E04 zero-shot 0.000 → E05 (COCO → PKU) 0.926 → E06 (DeepPCB → PKU) 0.940 test mAP50. Full boards: 14/15 defects found. E07 skipped. See logs.md.
 
 ## Phase 5: One targeted improvement (≈ 2 h)
 

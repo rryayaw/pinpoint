@@ -31,6 +31,8 @@ How to use this file:
 | **E08** | 2026-12-08 | DeepPCB test | **YOLO11n reference-aware input (B=test, G=template, R=\|diff\|), 20 epochs** | 13.7 min | **0.980** | **0.729** | 0.968 | 0.963 | short AP50 0.857 → 0.960; **0% clean boards flagged** (E03 58%); 3 px shift: 0.916, 43% flagged |
 | E09_E08 | 2026-12-08 | DeepPCB test | E08 + per-class thresholds from val | – | – | – | 0.969 | 0.952 | critical recall 0.916 vs 0.960 at global 0.25: thresholds don't transfer from a 150-image val |
 | **E08b** | 2026-12-08 | DeepPCB test | **E08 + random template shift ≤ 2 px in train/val** | 13.6 min | **0.984** | **0.736** | – | – | 1 px shift 0.982 · 3 px shift 0.950 (E08 0.916); clean flagged at 3 px 27% (E08 43%) |
+| **E05** | 2026-12-08 | PKU test tiles (boards 10–12) | **YOLO11n COCO → PKU, 20 epochs** | 47.2 min | **0.926** | 0.459 | 0.913 | 0.882 | board-disjoint; literature ≈ 0.84; 14/15 defects on 3 full boards; 46% clean tiles flagged at 0.25 (41% at 0.5) |
+| E06 | 2026-12-08 | PKU test tiles (boards 10–12) | YOLO11n E03 (DeepPCB) → PKU, 20 epochs | 72.2 min | 0.940 | 0.460 | 0.913 | 0.921 | val favoured E05 (0.966 vs 0.969); 43% clean tiles flagged at 0.25 but only 1% at 0.5; 14/15 on full boards |
 
 ---
 
@@ -38,6 +40,9 @@ How to use this file:
 
 | Date | Decision | Why | Alternatives considered |
 |---|---|---|---|
+| 2026-12-08 | E07 (random-split inflation) skipped | Optional in the plan; each PKU run costs 50–70 min on the Mac, and the board-disjoint result already answers the main question | Run it (≈ 1 h) |
+| 2026-12-08 | **Colour model = E05** (by the frozen rule: higher PKU val mAP50, 0.969 vs 0.966), even though E06 later scored higher on test | Changing the pick after seeing test would be test-set selection; the difference is reported as a finding instead | Switch to E06 |
+| 2026-12-08 | Long trainings run detached (`nohup … &`, PID in `runs/<id>.pid`); `train.py --resume` added | E05 was killed twice (shell 30-min background limit, then a session restart) at epoch 7; resumed from `last.pt` | Keep the session-bound background shell |
 | 2026-12-08 | **Phase 6 recipe frozen (before the final run).** DeepPCB final = E08b recipe (YOLO11n from COCO, reference-aware input, templates shifted ≤ 2 px, hsv aug off, imgsz 640, batch 8, 20 epochs, seed 0) on **train + val (1,000 images)**, `configs/final_deeppcb.yaml`; use **last.pt** (val is inside training, so best-by-val is meaningless); conf 0.25. Colour final = whichever of E05/E06 scores higher on PKU **val**, as trained (no retrain). Test sets touched once for the final numbers. | 20 fixed epochs worked in every run (best epoch 17 each time); adding val gives 18% more layouts. PKU val is a single board, so retraining on it adds little and would cost another ~50 min | Keep E08b as final (wastes the val data); retrain PKU on train+val |
 | 2026-12-08 | **Final DeepPCB recipe = E08b** (reference-aware input + random ≤ 2 px template shift in training, YOLO11n, 20 epochs, hsv aug off), one global conf threshold 0.25 | Best test mAP50 (0.984), 0% clean-board false alarms when aligned, most robust to misalignment; per-class thresholds (E09) did not transfer | E08 (less robust to shift); E03 + E09 thresholds |
 | 2026-12-08 | PKU tiles stored as JPEG quality 80 (re-encoded from q90 after the first build) | The q90 build was 0.397 GB, over the 0.3 GB cap; q80 = 0.27 GB. Re-downloading would cost ~20 min | Fewer clean tiles (there were already too few); smaller tiles |
@@ -81,6 +86,9 @@ How to use this file:
 
 Write each finding as: *what was observed → evidence (experiment ID / figure) → what it means.*
 
+- 2026-12-08 (E05/E06): **Colour boards are learnable with a board-disjoint split**: E05 0.926 test mAP50 on 3 unseen boards (literature ≈ 0.84), 14 of 15 defects found on full boards with tiled inference (≈ 0.1 s per board). Weakest classes `short` (0.848) and `pin-hole` (0.886). → The colour pipeline (×0.5 downscale + 640 tiles) works.
+- 2026-12-08 (E06 vs E05): **Starting from the DeepPCB model helps on colour test boards** although it was useless zero-shot (E04): test 0.940 vs 0.926, `short` 0.914 vs 0.848, and far fewer *confident* false alarms on clean tiles (1% vs 41% flagged at conf 0.5). The single val board ranked them the other way (0.966 vs 0.969): **one val board is too weak to choose between close models**, the same lesson as DeepPCB's small val set (E03a, E09). E06 also took longer (72 vs 47 min, partly because other jobs ran during it).
+- 2026-12-08 (E05): **False alarms on clean colour tiles stay high** (46% flagged at conf 0.25) and, unlike DeepPCB, there is no golden template to compare against, so the E08 fix isn't available. On full boards most false boxes are `short`/`open` between closely spaced pads.
 - 2026-12-08 (E08b): **Training with randomly shifted templates (≤ 2 px) fixes most of the misalignment fragility at no cost**: aligned 0.984 (E08 0.980), 1 px 0.982 (0.977), 3 px 0.950 (0.916); clean boards flagged at 3 px 27% (43%). → Final recipe.
 - 2026-12-08 (E08): **Giving the model the golden template is the single biggest improvement**: test mAP50 0.951 → 0.980, `short` AP50 0.857 → 0.960, and **0 false alarms on all 500 clean boards** (E03: 58% of boards). False positives at conf 0.25 fall from 592 to 199, and "nothing there" ones from 358 to 26. Same model size, same speed (8.8 ms/img), +1.4 min training. Caveat: the clean test feeds the template against itself (perfect alignment); with a 3 px shift 43% of boards are flagged again → misalignment matters (E08b).
 - 2026-12-08 (E08): Seen/unseen layouts 0.973 / 0.987, so still no layout gap; weakest groups 13000 (0.943) and 44000 (0.949). Remaining errors: mostly class confusions (open→mousebite 11, short→spur 7) and unlabelled real differences.
@@ -109,6 +117,12 @@ Write each finding as: *what was observed → evidence (experiment ID / figure) 
 ---
 
 ## Experiment notes
+
+### Phase 4: E05, E06 (2026-12-08)
+- **E05** `python src/train.py --id E05 --data configs/pku.yaml --epochs 20 --batch 8 --patience 0 --seed 0` (default colour aug). Stopped at epoch 7 twice (shell limit, session end), resumed with `--resume` under `nohup`. 47.2 min of training (Ultralytics' epoch clock), best epoch 20, val mAP50 0.969. Test (`evaluate.py`): 0.926 / 0.459, P 0.913, R 0.882. AP50 open 0.967 · short 0.848 · mousebite 0.962 · spur 0.939 · copper 0.953 · pin-hole 0.886. `pku_analysis.py`: clean tiles 0.60 false boxes/tile, 46.4% flagged at 0.25 (0.50, 41.2% at 0.5); full boards 4/5, 5/5, 5/5 found with 0, 0, 6 false boxes; `results/E05/board_*.jpg`.
+- **E06** same with `--model runs/E03/weights/best.pt`: 72.2 min, best epoch 18, val 0.966. Test 0.940 / 0.460, P 0.913, R 0.921. AP50 open 0.975 · short 0.914 · mousebite 0.964 · spur 0.917 · copper 0.951 · pin-hole 0.921. Clean tiles 43.3% at 0.25, 1.0% at 0.5; full boards 4/5, 5/5, 5/5 with 2, 0, 3 false boxes.
+- `src/predict.py` colour mode checked on board 11 at original resolution: 5/5 opens found.
+- Commits: `878b36f` resume, `eca1a41` E05, `af0fcdc` E06.
 
 ### Phase 5: E08, E08b, E09 (2026-12-08)
 - **E08** data `python src/prepare_deeppcb_ref.py` → `data/yolo/deeppcb_ref/` (PNG, 163 MB). Train `python src/train.py --id E08 --data configs/deeppcb_ref.yaml --epochs 20 --batch 8 --patience 0 --seed 0 hsv_h=0 hsv_s=0 hsv_v=0` (hue/sat/value aug off because the channels are not colours). 13.7 min (PKU download ran at the same time), best epoch 17, val mAP50 0.989. Test 0.980 / 0.729, P 0.968, R 0.963. Per class AP50: open 0.977 · short 0.960 · mousebite 0.978 · spur 0.978 · copper 0.989 · pin-hole 0.999.
