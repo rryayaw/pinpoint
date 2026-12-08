@@ -1,0 +1,123 @@
+{
+  "id": "E09_E03",
+  "weights": "runs/E03/weights/best.pt",
+  "variant": "gray",
+  "rule": "critical ['open', 'short']: highest val threshold with recall >= 0.95; others: best val F1",
+  "global_0.25": {
+    "per_class": {
+      "open": {
+        "threshold": 0.25,
+        "precision": 0.7896,
+        "recall": 0.9681
+      },
+      "short": {
+        "threshold": 0.25,
+        "precision": 0.7248,
+        "recall": 0.8431
+      },
+      "mousebite": {
+        "threshold": 0.25,
+        "precision": 0.9016,
+        "recall": 0.9693
+      },
+      "spur": {
+        "threshold": 0.25,
+        "precision": 0.8924,
+        "recall": 0.9441
+      },
+      "copper": {
+        "threshold": 0.25,
+        "precision": 0.9249,
+        "recall": 0.9828
+      },
+      "pin-hole": {
+        "threshold": 0.25,
+        "precision": 0.8007,
+        "recall": 0.983
+      }
+    },
+    "critical_recall": 0.9156,
+    "overall_precision": 0.8344,
+    "overall_recall": 0.95,
+    "clean_false_boxes_per_board": 1.292,
+    "clean_pct_boards_flagged": 58.2
+  },
+  "global_0.5": {
+    "per_class": {
+      "open": {
+        "threshold": 0.5,
+        "precision": 0.8867,
+        "recall": 0.9378
+      },
+      "short": {
+        "threshold": 0.5,
+        "precision": 0.8571,
+        "recall": 0.7531
+      },
+      "mousebite": {
+        "threshold": 0.5,
+        "precision": 0.9668,
+        "recall": 0.9454
+      },
+      "spur": {
+        "threshold": 0.5,
+        "precision": 0.9634,
+        "recall": 0.9255
+      },
+      "copper": {
+        "threshold": 0.5,
+        "precision": 0.9741,
+        "recall": 0.972
+      },
+      "pin-hole": {
+        "threshold": 0.5,
+        "precision": 0.9177,
+        "recall": 0.9723
+      }
+    },
+    "critical_recall": 0.8602,
+    "overall_precision": 0.9268,
+    "overall_recall": 0.9194,
+    "clean_false_boxes_per_board": 0.522,
+    "clean_pct_boards_flagged": 33.2
+  },
+  "per_class_thresholds": {
+    "per_class": {
+      "open": {
+        "threshold": 0.4,
+        "precision": 0.856,
+        "recall": 0.956
+      },
+      "short": {
+        "threshold": 0.05,
+        "precision": 0.5107,
+        "recall": 0.8996
+      },
+      "mousebite": {
+        "threshold": 0.675,
+        "precision": 0.9815,
+        "recall": 0.9061
+      },
+      "spur": {
+        "threshold": 0.55,
+        "precision": 0.9737,
+        "recall": 0.9193
+      },
+      "copper": {
+        "threshold": 0.375,
+        "precision": 0.9599,
+        "recall": 0.9806
+      },
+      "pin-hole": {
+        "threshold": 0.425,
+        "precision": 0.8917,
+        "recall": 0.9809
+      }
+    },
+    "critical_recall": 0.9323,
+    "overall_precision": 0.8275,
+    "overall_recall": 0.9398,
+    "clean_false_boxes_per_board": 1.452,
+    "clean_pct_boards_flagged": 59.8
+  }
+}
