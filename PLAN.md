@@ -127,6 +127,8 @@ Pick **one** (two if time allows), guided by the Phase 3 findings:
 
 **Done when:** `results/E-final/` holds the metrics, figures and model card, and `logs.md` has its closing summary.
 
+> ✅ 2026-12-08: E-final (E08b recipe on train+val) test mAP50 0.986 / mAP50-95 0.792, 0% clean-board false alarms; colour model = E05 (0.925 on unseen PKU boards). Ran on the Mac (21 min). `results/E-final/MODEL_CARD.md`. See logs.md closing summary.
+
 ---
 
 ## Report skeleton (filled from logs.md)
