@@ -9,9 +9,9 @@ How to use this file:
 
 ## Current direction
 
-- **Phase:** 2 (Baselines) ✅ done 2026-12-08. Next up: Phase 3 (baseline analysis, no training).
-- **Working on:** nothing in progress; E01, E02, E03 finished and committed.
-- **Next action:** Phase 3 on the E03 model: per-class / confusion analysis, seen vs unseen layouts, **false alarms on the 500 clean templates**, speed, worst-error gallery.
+- **Phase:** 3 (Analysis) ✅ done 2026-12-08. Now: Phase 4 (PKU-Market-PCB colour boards). User asked to run Phases 3–6 end to end.
+- **Working on:** Phase 4: inspect the PKU mirror, build a board-disjoint tiled subset ≤ 0.3 GB.
+- **Next action:** Phase 4 (E04–E06), then Phase 5 = E08 reference-aware input (chosen from Phase 3 findings), then Phase 6 final run.
 - **Blockers / open questions:** project name not chosen yet (see Ideas).
 
 ---
@@ -33,6 +33,7 @@ How to use this file:
 
 | Date | Decision | Why | Alternatives considered |
 |---|---|---|---|
+| 2026-12-08 | **Phase 5 will be E08 (reference-aware input)**, plus E09 (per-class thresholds) since it needs no training | Phase 3: 58% of clean boards get a false alarm, and 60% of false positives sit on copper that is identical in the template; only a model that sees the template can rule those out. `short` misses also look obvious next to the template (gallery). | E10 larger model: E03 is not capacity-limited (train mAP still rising, errors are ambiguity not capacity) |
 | 2026-12-08 | E03 trained for the full 20 epochs with early stopping off (`patience=0`), best epoch picked by val | With `patience=5`, the noisy val metric stopped E03a at epoch 11, before LR decay and the final no-mosaic epochs (test 0.898 vs 0.951) | Larger val set (fewer training groups); patience 10 |
 | 2026-12-08 | E01 scored class-agnostically (`single_cls`) | COCO classes can never match PCB classes, so the 6-class mAP is 0 by construction; class-agnostic asks the fairer question "does it box defects at all?" | Report 6-class 0.00 only |
 | 2026-12-08 | E02 scored class-agnostically at IoU 0.5 (same bar as mAP50) and IoU 0.1; 3 settings tuned on val over a 48-combination grid | The method has no classes or confidence, so P/R/F1 only; tuning on val keeps test untouched | Feasibility-study settings (unknown) |
@@ -68,6 +69,12 @@ How to use this file:
 
 Write each finding as: *what was observed → evidence (experiment ID / figure) → what it means.*
 
+- 2026-12-08 (Phase 3, E03): **No seen/unseen layout gap on DeepPCB**: test mAP50 0.953 on the 132 seen-layout images and 0.953 on the 368 unseen-layout images (per group 0.90–1.00; weakest 90100 0.901 and 44000 0.908). Contradicts the feasibility hint (P 0.90 vs 0.84) → with a board-group split the model generalises across layouts of the *same style*; the real generalisation question is the domain shift to colour photos (Phase 4).
+- 2026-12-08 (Phase 3, E03): **False alarms on clean boards are the main weakness.** On the 500 defect-free templates: **58% of boards get ≥ 1 false alarm at conf 0.25** (1.29 false boxes per board); 33% at conf 0.5 (0.52/board). Mostly `short` (212), `pin-hole` (146), `open` (121). On a real line, where > 99% of boards are good, this would stop the line on every other board. → Strongest motivation for the reference-aware model (E08).
+- 2026-12-08 (Phase 3, E03): **What false positives are** (592 on test at conf 0.25): 60% on copper that is identical in the template (vias, pads, silkscreen digits, stubs: `results/E03/gallery_false_positives.jpg`), 17% on a real test/template difference with no label (probable label gaps or misalignment; e.g. a clear copper blob in 12100 with no label), 16% on a real defect but wrong class/duplicate, 6% right class but box IoU < 0.5. → The reported precision is slightly pessimistic (label gaps), but most false alarms are genuine "can't tell a via from a pin-hole without the template" mistakes.
+- 2026-12-08 (Phase 3, E03): **Missed shorts** (75 of 478 missed at conf 0.25, the most of any class; gallery `results/E03/gallery_missed.jpg`) are mostly thin bridges between adjacent traces or between a trace and a pad; side by side with the template they are obvious. 5 shorts were called `spur` and 3 `pin-hole`; otherwise misses are just missed.
+- 2026-12-08 (Phase 3): Polarity double-check: from the labels, changed pixels for removed-copper classes are white and for added-copper classes black **in all 11 groups** → copper is black everywhere; groups like 50600 only *look* inverted because they are large copper fills with white clearance channels.
+- 2026-12-08 (Phase 3, E03): Speed: **8.7 ms per image end to end** (batch 1, MPS) ≈ 115 FPS.
 - 2026-12-08 (E03): **Baseline reproduced on the Mac: test mAP50 0.951** (ref 0.9585), mAP50-95 0.705, in **12.3 min** on MPS (vs 9.2 min on the RTX 3060; far faster than the 30–60 min guess). Inference ≈ 0.9 ms/image batched + ≈ 6 ms NMS postprocess. → The Mac is fast enough for every planned run; no need for the Windows PC.
 - 2026-12-08 (E03): **`short` is still the weakest class**: AP50 0.857, recall 0.74 (others 0.95–0.99). The confusion matrix shows 4% of shorts labelled `spur` and 3% missed; `mousebite` (27%) and `short` (22%) account for most false-positive boxes. Matches the feasibility finding → Phase 3 should look at what the missed shorts look like; supports trying the reference-aware input (E08).
 - 2026-12-08 (E03a vs E03): **The val set is too small and noisy for early stopping.** Val mAP50-95 swings 0.34–0.71 between epochs (150 images, 2 layouts). Stopping at epoch 11 cost 5 points of test mAP50 (0.898 vs 0.951). → Train a fixed number of epochs; treat val numbers as rough.
@@ -84,6 +91,14 @@ Write each finding as: *what was observed → evidence (experiment ID / figure) 
 ---
 
 ## Experiment notes
+
+### Phase 3: E03 analysis (2026-12-08)
+- `python src/analyze.py --id E03 --weights runs/E03/weights/best.pt` (≈ 40 s). Output `results/E03/analysis.json`, `gallery_false_positives.jpg`, `gallery_missed.jpg`.
+- Seen 132 imgs: mAP50 0.953 / mAP50-95 0.686 · unseen 368: 0.953 / 0.714. Per group mAP50: 00041 0.998, 12000 0.949, 12100 0.982, 12300 0.977, 13000 0.992, 20085 0.977, 44000 0.908, 50600 0.948, 77000 0.981, 90100 0.901, 92000 0.991.
+- Clean templates (500): conf 0.25 → 1.29 false boxes/board, 58.2% boards flagged; conf 0.5 → 0.52, 33.2%.
+- Errors at conf 0.25, IoU 0.5, class must match: missed short 75, spur 27, open 21, mousebite 18, pin-hole 8, copper 8. FP kinds: nothing there 358, unlabelled change 103, wrong class/duplicate 95, loose box 36.
+- Speed: 8.7 ms/img batch 1 end to end (115 FPS).
+- Commit `ac29b3e`.
 
 ### Phase 2: E01, E02, E03 baselines (2026-12-08)
 - **E03** `python src/train.py --id E03 --data configs/deeppcb.yaml --epochs 20 --batch 8 --patience 0 --seed 0` (yolo11n.pt COCO start, imgsz 640, MPS, deterministic, Ultralytics defaults otherwise: SGD/auto LR, mosaic off for the last 10 epochs). 12.3 min, 20 epochs, best epoch 17 (val mAP50 0.934). Test via `src/evaluate.py`: mAP50 0.951, mAP50-95 0.705, P 0.938, R 0.907. Per class AP50: open 0.948 · short 0.857 · mousebite 0.966 · spur 0.962 · copper 0.985 · pin-hole 0.989. Files: `results/E03/` (summary, curves, confusion matrix, PR curve). Weights: `runs/E03/weights/best.pt` (not committed).

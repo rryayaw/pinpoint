@@ -15,8 +15,9 @@ tested on colour boards (PKU-Market-PCB) with a board-disjoint split.
 | 0 Setup (env, MPS smoke test) | ✅ done |
 | 1 DeepPCB data (YOLO conversion, board-group split, E00 check) | ✅ done |
 | 2 Baselines (E01–E03): E03 test mAP50 0.951 in 12 min on MPS | ✅ done |
-| 3 Baseline analysis (seen/unseen, clean-board false alarms) | next |
-| 4–6 Colour boards, improvement, final run | planned |
+| 3 Baseline analysis: no seen/unseen gap; 58% of clean boards get a false alarm | ✅ done |
+| 4 Colour boards (PKU-Market-PCB) | in progress |
+| 5–6 Reference-aware improvement, final run | planned |
 
 ## Setup (macOS, Apple Silicon)
 Everything (Python, venv, caches, data, runs) stays inside this folder.

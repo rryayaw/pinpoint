@@ -84,6 +84,8 @@ On the E03 model, `evaluate.py` produces:
 
 **Done when:** the findings are written into `logs.md` and they settle which Phase 5 extension to run first.
 
+> ✅ 2026-12-08: no seen/unseen gap (0.953 both); 58% of clean boards get a false alarm at conf 0.25 → Phase 5 = E08 reference-aware (+ E09 thresholds). See logs.md.
+
 ## Phase 4: Colour domain, PKU-Market-PCB (≈ 2–3 h)
 
 1. Download from the HF mirror `KeenForgeAI/PKU-Market-PCB-corrected` (inspect the file list first; full set ≈ 1.9 GB, so fetch only what's needed).
