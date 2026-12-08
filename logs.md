@@ -28,6 +28,7 @@ How to use this file:
 
 | Date | Decision | Why | Alternatives considered |
 |---|---|---|---|
+| 2026-12-08 | Code is hosted on a **private** GitHub repo, https://github.com/rryayaw/pcb-defect-detector (branch `main`), pushed after every commit | Backup and history for the report; private until the user decides otherwise. DeepPCB is MIT-licensed, so the committed sample images are fine (credited in README) | Local-only git; public repo |
 | 2026-12-08 | Val = board groups 50600 + 77000 (150 images); train = the other 5 trainval groups (850) | Of the 7 whole groups in trainval, this pair is closest to 15%, and only 36 test images share these groups, so few test images change from seen to unseen layouts | 44000 + 77000 (also 150, but would move 57 test images); random 85/15 (leaks layouts into val) |
 | 2026-12-08 | Templates are stored next to the images in `data/yolo/deeppcb/templates/`, with a `manifest.csv` | Needed for E02 (template difference), the Phase 3 clean-board false alarms and E08 (reference-aware input) | Re-read from raw each time |
 | 2026-12-08 | Python interpreter installed inside the project (`UV_PYTHON_INSTALL_DIR=.cache/python`) and venv rebuilt from the lock file | The first venv used `~/.local/bin/python3.12`, a symlink into `/tmp` that macOS cleaned up, which broke the venv | Homebrew Python (would live outside the project) |
