@@ -44,6 +44,8 @@ Each experiment gets an ID (`E01`, `E02`, …). Its folder name, its log entry a
 
 **Done when:** the smoke test passes and `du -sh .cache .venv` is logged.
 
+> ✅ 2026-12-05 (venv rebuilt on a project-local Python on 2026-12-08), see logs.md.
+
 ## Phase 1: DeepPCB data (≈ 30 min)
 
 1. Clone/download DeepPCB from GitHub into `data/raw/deeppcb/` (≈ 120 MB).
@@ -54,6 +56,8 @@ Each experiment gets an ID (`E01`, `E02`, …). Its folder name, its log entry a
 3. Sanity checks: box counts per class and per split; draw 10 random images with boxes into `results/E00_data_check/`.
 
 **Done when:** the counts match the handoff (10,013 boxes in total, 3,140 in test) or the differences are explained in `logs.md`.
+
+> ✅ 2026-12-08: counts match exactly. Split is 850/150 (val = groups 50600, 77000), see logs.md.
 
 ## Phase 2: Baselines on DeepPCB (≈ 1–1.5 h, mostly waiting)
 
