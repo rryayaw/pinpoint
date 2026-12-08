@@ -4,52 +4,52 @@
   "data": "configs/pku.yaml",
   "split": "test",
   "class_agnostic": false,
-  "mAP50": 0.9258,
-  "mAP50-95": 0.4592,
-  "precision": 0.9132,
-  "recall": 0.8822,
+  "mAP50": 0.9252,
+  "mAP50-95": 0.4676,
+  "precision": 0.9273,
+  "recall": 0.8868,
   "speed_ms_per_image": {
-    "preprocess": 0.15,
-    "inference": 0.65,
+    "preprocess": 0.09,
+    "inference": 0.57,
     "loss": 0.0,
-    "postprocess": 7.3
+    "postprocess": 5.05
   },
   "per_class": {
     "open": {
-      "precision": 0.9877,
-      "recall": 0.9255,
-      "AP50": 0.9672,
-      "AP50-95": 0.505
+      "precision": 0.9798,
+      "recall": 0.9321,
+      "AP50": 0.9679,
+      "AP50-95": 0.5054
     },
     "short": {
-      "precision": 0.6349,
-      "recall": 0.8259,
-      "AP50": 0.8477,
-      "AP50-95": 0.3117
+      "precision": 0.7479,
+      "recall": 0.8185,
+      "AP50": 0.8337,
+      "AP50-95": 0.3086
     },
     "mousebite": {
-      "precision": 0.9836,
-      "recall": 0.9088,
-      "AP50": 0.9624,
-      "AP50-95": 0.4978
+      "precision": 0.9837,
+      "recall": 0.914,
+      "AP50": 0.9629,
+      "AP50-95": 0.5077
     },
     "spur": {
-      "precision": 0.9847,
-      "recall": 0.8483,
-      "AP50": 0.9389,
-      "AP50-95": 0.5158
+      "precision": 0.9801,
+      "recall": 0.8474,
+      "AP50": 0.9427,
+      "AP50-95": 0.5215
     },
     "copper": {
-      "precision": 0.9567,
-      "recall": 0.865,
-      "AP50": 0.9527,
-      "AP50-95": 0.5319
+      "precision": 0.9574,
+      "recall": 0.879,
+      "AP50": 0.9522,
+      "AP50-95": 0.5451
     },
     "pin-hole": {
-      "precision": 0.9314,
-      "recall": 0.9194,
-      "AP50": 0.8858,
-      "AP50-95": 0.3933
+      "precision": 0.9149,
+      "recall": 0.9295,
+      "AP50": 0.8918,
+      "AP50-95": 0.4172
     }
   }
 }

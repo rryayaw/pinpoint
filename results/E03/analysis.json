@@ -4,61 +4,61 @@
   "variant": "gray",
   "test_all": {
     "images": 500,
-    "mAP50": 0.9508,
-    "mAP50-95": 0.7046,
-    "precision": 0.9363,
-    "recall": 0.9079,
+    "mAP50": 0.9499,
+    "mAP50-95": 0.7243,
+    "precision": 0.94,
+    "recall": 0.9076,
     "AP50_per_class": {
-      "open": 0.9467,
-      "short": 0.8572,
-      "mousebite": 0.9651,
-      "spur": 0.9612,
-      "copper": 0.9851,
-      "pin-hole": 0.9893
+      "open": 0.9398,
+      "short": 0.8557,
+      "mousebite": 0.9702,
+      "spur": 0.9611,
+      "copper": 0.9853,
+      "pin-hole": 0.9872
     }
   },
   "test_seen_layouts": {
     "images": 132,
-    "mAP50": 0.9529,
-    "mAP50-95": 0.6861,
-    "precision": 0.9389,
-    "recall": 0.8995,
+    "mAP50": 0.9532,
+    "mAP50-95": 0.7024,
+    "precision": 0.9363,
+    "recall": 0.9044,
     "AP50_per_class": {
-      "open": 0.977,
-      "short": 0.9189,
-      "mousebite": 0.951,
-      "spur": 0.9225,
+      "open": 0.9753,
+      "short": 0.9298,
+      "mousebite": 0.9509,
+      "spur": 0.9238,
       "copper": 0.9761,
-      "pin-hole": 0.9722
+      "pin-hole": 0.9633
     }
   },
   "test_unseen_layouts": {
     "images": 368,
-    "mAP50": 0.9529,
-    "mAP50-95": 0.7143,
-    "precision": 0.933,
-    "recall": 0.9218,
+    "mAP50": 0.9513,
+    "mAP50-95": 0.7346,
+    "precision": 0.9364,
+    "recall": 0.9189,
     "AP50_per_class": {
-      "open": 0.9361,
-      "short": 0.8374,
-      "mousebite": 0.976,
-      "spur": 0.9785,
-      "copper": 0.9928,
-      "pin-hole": 0.9967
+      "open": 0.9306,
+      "short": 0.8276,
+      "mousebite": 0.9822,
+      "spur": 0.9794,
+      "copper": 0.9912,
+      "pin-hole": 0.9965
     }
   },
   "test_by_group": {
-    "group00041": 0.9978,
-    "group12000": 0.949,
-    "group12100": 0.9816,
-    "group12300": 0.9768,
-    "group13000": 0.992,
-    "group20085": 0.9765,
-    "group44000": 0.9078,
-    "group50600": 0.948,
-    "group77000": 0.9808,
-    "group90100": 0.9009,
-    "group92000": 0.9908
+    "group00041": 0.9968,
+    "group12000": 0.9525,
+    "group12100": 0.9805,
+    "group12300": 0.9677,
+    "group13000": 0.9884,
+    "group20085": 0.9771,
+    "group44000": 0.9134,
+    "group50600": 0.9429,
+    "group77000": 0.9622,
+    "group90100": 0.9098,
+    "group92000": 0.9881
   },
   "clean_false_alarms": {
     "conf0.25": {
@@ -89,8 +89,8 @@
     }
   },
   "speed": {
-    "batch1_end_to_end_ms_median": 8.5,
-    "fps": 117.0
+    "batch1_end_to_end_ms_median": 10.3,
+    "fps": 96.9
   },
   "errors": {
     "conf": 0.25,

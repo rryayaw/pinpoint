@@ -4,60 +4,60 @@
   "variant": "ref",
   "test_all": {
     "images": 500,
-    "mAP50": 0.9803,
-    "mAP50-95": 0.7289,
-    "precision": 0.9682,
-    "recall": 0.9626,
+    "mAP50": 0.981,
+    "mAP50-95": 0.7659,
+    "precision": 0.9642,
+    "recall": 0.9677,
     "AP50_per_class": {
-      "open": 0.9772,
-      "short": 0.9597,
-      "mousebite": 0.9781,
-      "spur": 0.9784,
-      "copper": 0.9893,
-      "pin-hole": 0.9993
+      "open": 0.9809,
+      "short": 0.9607,
+      "mousebite": 0.9765,
+      "spur": 0.9791,
+      "copper": 0.9897,
+      "pin-hole": 0.9991
     }
   },
   "test_seen_layouts": {
     "images": 132,
-    "mAP50": 0.9725,
-    "mAP50-95": 0.7085,
-    "precision": 0.9477,
-    "recall": 0.9482,
+    "mAP50": 0.9727,
+    "mAP50-95": 0.7358,
+    "precision": 0.9439,
+    "recall": 0.956,
     "AP50_per_class": {
-      "open": 0.9582,
-      "short": 0.9791,
-      "mousebite": 0.9632,
-      "spur": 0.957,
-      "copper": 0.9784,
-      "pin-hole": 0.9988
+      "open": 0.9603,
+      "short": 0.9823,
+      "mousebite": 0.9602,
+      "spur": 0.9557,
+      "copper": 0.9794,
+      "pin-hole": 0.9984
     }
   },
   "test_unseen_layouts": {
     "images": 368,
-    "mAP50": 0.9866,
-    "mAP50-95": 0.7392,
-    "precision": 0.9759,
-    "recall": 0.9711,
+    "mAP50": 0.9881,
+    "mAP50-95": 0.7808,
+    "precision": 0.9741,
+    "recall": 0.9728,
     "AP50_per_class": {
-      "open": 0.9839,
-      "short": 0.9585,
-      "mousebite": 0.9893,
-      "spur": 0.9891,
-      "copper": 0.9996,
-      "pin-hole": 0.9994
+      "open": 0.9958,
+      "short": 0.9563,
+      "mousebite": 0.9879,
+      "spur": 0.9895,
+      "copper": 0.9997,
+      "pin-hole": 0.9996
     }
   },
   "test_by_group": {
     "group00041": 1.0,
-    "group12000": 0.996,
-    "group12100": 0.9909,
-    "group12300": 0.9971,
-    "group13000": 0.9425,
-    "group20085": 0.9961,
+    "group12000": 0.9963,
+    "group12100": 0.9932,
+    "group12300": 0.9962,
+    "group13000": 0.9684,
+    "group20085": 0.998,
     "group44000": 0.9494,
-    "group50600": 0.9916,
+    "group50600": 0.9928,
     "group77000": 1.0,
-    "group90100": 0.971,
+    "group90100": 0.9717,
     "group92000": 1.0
   },
   "clean_false_alarms": {
@@ -78,17 +78,17 @@
     "shift_1px": {
       "test": {
         "images": 500,
-        "mAP50": 0.9766,
-        "mAP50-95": 0.7205,
-        "precision": 0.9688,
-        "recall": 0.9512,
+        "mAP50": 0.9767,
+        "mAP50-95": 0.7459,
+        "precision": 0.9732,
+        "recall": 0.9494,
         "AP50_per_class": {
-          "open": 0.9762,
-          "short": 0.9498,
-          "mousebite": 0.977,
-          "spur": 0.9707,
-          "copper": 0.9893,
-          "pin-hole": 0.9963
+          "open": 0.9783,
+          "short": 0.954,
+          "mousebite": 0.9746,
+          "spur": 0.9689,
+          "copper": 0.9895,
+          "pin-hole": 0.9947
         }
       },
       "clean_false_alarms": {
@@ -114,17 +114,17 @@
     "shift_3px": {
       "test": {
         "images": 500,
-        "mAP50": 0.9161,
-        "mAP50-95": 0.6593,
-        "precision": 0.9083,
-        "recall": 0.8507,
+        "mAP50": 0.9149,
+        "mAP50-95": 0.6233,
+        "precision": 0.9038,
+        "recall": 0.8558,
         "AP50_per_class": {
-          "open": 0.9307,
-          "short": 0.8585,
-          "mousebite": 0.8962,
-          "spur": 0.8389,
-          "copper": 0.9868,
-          "pin-hole": 0.9855
+          "open": 0.9273,
+          "short": 0.8579,
+          "mousebite": 0.8981,
+          "spur": 0.8383,
+          "copper": 0.9852,
+          "pin-hole": 0.9825
         }
       },
       "clean_false_alarms": {
@@ -157,8 +157,8 @@
     }
   },
   "speed": {
-    "batch1_end_to_end_ms_median": 8.8,
-    "fps": 113.8
+    "batch1_end_to_end_ms_median": 10.6,
+    "fps": 94.3
   },
   "errors": {
     "conf": 0.25,

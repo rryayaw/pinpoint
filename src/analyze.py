@@ -87,7 +87,7 @@ def val_subset(model, rows, variant, tag, tshift=0):
             (td / "labels" / f"{m['id']}.txt").write_text((GRAY / m["label"]).read_text())
         yaml = td / "data.yaml"
         yaml.write_text(f"path: {td}\ntrain: images\nval: images\nnames: {dict(enumerate(NAMES))}\n")
-        r = model.val(data=str(yaml), split="val", imgsz=SIZE, batch=16, device="mps",
+        r = model.val(data=str(yaml), split="val", imgsz=SIZE, batch=16, device="mps", rect=False,
                       plots=False, verbose=False, project=str(td / "runs"), name=tag)
     b = r.box
     return {"images": len(rows), "mAP50": round(float(b.map50), 4), "mAP50-95": round(float(b.map), 4),

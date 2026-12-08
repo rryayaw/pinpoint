@@ -43,6 +43,9 @@ def main():
     model = YOLO(str(w))
     m = model.val(data=str(ROOT / args.data), split=args.split, imgsz=args.imgsz, batch=args.batch,
                   device=args.device, single_cls=args.single_cls, plots=True,
+                  # rect=False: our inputs are all square 640 px. Ultralytics' default rect val pads
+                  # them to 672 px, which lowered mAP50-95 by ~0.07 (mAP50 unchanged); see logs.md.
+                  rect=False,
                   project=str(ROOT / "runs"), name=run_name, exist_ok=True)
     b = m.box
     res = {
