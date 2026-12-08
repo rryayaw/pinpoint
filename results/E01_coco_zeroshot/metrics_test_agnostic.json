@@ -1,0 +1,17 @@
+{
+  "id": "E01_coco_zeroshot",
+  "weights": ".cache/weights/yolo11n.pt",
+  "data": "configs/deeppcb.yaml",
+  "split": "test",
+  "class_agnostic": true,
+  "mAP50": 0.0002,
+  "mAP50-95": 0.0,
+  "precision": 0.0047,
+  "recall": 0.0379,
+  "speed_ms_per_image": {
+    "preprocess": 0.1,
+    "inference": 0.8,
+    "loss": 0.0,
+    "postprocess": 6.2
+  }
+}
