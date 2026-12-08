@@ -20,10 +20,10 @@ A feasibility study compared three ideas: plant-disease detection, mushroom iden
 - It has a real industrial use (AOI).
 
 ## Data
-1. **DeepPCB** (main dataset): 1,500 pairs of images, each a defective test image and a matching defect-free "template" (golden) image of the same board. The images are 640×640 **binarized** scans (pure black and white: copper is white, the board is black). They contain 10,013 labelled defects.
+1. **DeepPCB** (main dataset): 1,500 pairs of images, each a defective test image and a matching defect-free "template" (golden) image of the same board. The images are 640×640 **binarized** scans (pure black and white: copper traces are black, the bare board is white). They contain 10,013 labelled defects.
 2. **PKU-Market-PCB** (colour test): 693 high-resolution colour photos of 10 real boards with the same six defect types. It is used to check whether the method works on realistic colour images and not only on clean lab scans.
 
-The training, validation and test sets are split **by board**, so the model is always tested on board layouts it has never seen. Many published papers split at random instead, which puts near-identical images from the same board into both training and testing and inflates scores by roughly 12 points.
+The training and validation sets are split **by board group**, so validation always uses board layouts the model has never trained on. The official DeepPCB test set is kept aside untouched; 368 of its 500 images come from layouts not seen in training, which lets us compare seen vs unseen layouts. Many published papers split at random instead, which puts near-identical images from the same board into both training and testing and inflates scores by roughly 12 points.
 
 ## Method
 - **Model:** YOLO11n (Ultralytics), a small, fast object detector. It starts from general-purpose pretrained weights (COCO) and is fine-tuned on the PCB images.
