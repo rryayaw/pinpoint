@@ -1,0 +1,55 @@
+{
+  "id": "E08",
+  "weights": "runs/E08/weights/best.pt",
+  "data": "configs/deeppcb_ref.yaml",
+  "split": "test",
+  "class_agnostic": false,
+  "mAP50": 0.9803,
+  "mAP50-95": 0.7289,
+  "precision": 0.9682,
+  "recall": 0.9626,
+  "speed_ms_per_image": {
+    "preprocess": 0.11,
+    "inference": 1.17,
+    "loss": 0.0,
+    "postprocess": 5.66
+  },
+  "per_class": {
+    "open": {
+      "precision": 0.9648,
+      "recall": 0.9556,
+      "AP50": 0.9772,
+      "AP50-95": 0.6432
+    },
+    "short": {
+      "precision": 0.9689,
+      "recall": 0.9112,
+      "AP50": 0.9597,
+      "AP50-95": 0.6196
+    },
+    "mousebite": {
+      "precision": 0.9349,
+      "recall": 0.9805,
+      "AP50": 0.9781,
+      "AP50-95": 0.6982
+    },
+    "spur": {
+      "precision": 0.9536,
+      "recall": 0.9565,
+      "AP50": 0.9784,
+      "AP50-95": 0.7086
+    },
+    "copper": {
+      "precision": 0.9937,
+      "recall": 0.9849,
+      "AP50": 0.9893,
+      "AP50-95": 0.8684
+    },
+    "pin-hole": {
+      "precision": 0.9936,
+      "recall": 0.9866,
+      "AP50": 0.9993,
+      "AP50-95": 0.8355
+    }
+  }
+}

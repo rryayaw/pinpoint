@@ -1,0 +1,201 @@
+{
+  "id": "E08",
+  "weights": "runs/E08/weights/best.pt",
+  "variant": "ref",
+  "test_all": {
+    "images": 500,
+    "mAP50": 0.9803,
+    "mAP50-95": 0.7289,
+    "precision": 0.9682,
+    "recall": 0.9626,
+    "AP50_per_class": {
+      "open": 0.9772,
+      "short": 0.9597,
+      "mousebite": 0.9781,
+      "spur": 0.9784,
+      "copper": 0.9893,
+      "pin-hole": 0.9993
+    }
+  },
+  "test_seen_layouts": {
+    "images": 132,
+    "mAP50": 0.9725,
+    "mAP50-95": 0.7085,
+    "precision": 0.9477,
+    "recall": 0.9482,
+    "AP50_per_class": {
+      "open": 0.9582,
+      "short": 0.9791,
+      "mousebite": 0.9632,
+      "spur": 0.957,
+      "copper": 0.9784,
+      "pin-hole": 0.9988
+    }
+  },
+  "test_unseen_layouts": {
+    "images": 368,
+    "mAP50": 0.9866,
+    "mAP50-95": 0.7392,
+    "precision": 0.9759,
+    "recall": 0.9711,
+    "AP50_per_class": {
+      "open": 0.9839,
+      "short": 0.9585,
+      "mousebite": 0.9893,
+      "spur": 0.9891,
+      "copper": 0.9996,
+      "pin-hole": 0.9994
+    }
+  },
+  "test_by_group": {
+    "group00041": 1.0,
+    "group12000": 0.996,
+    "group12100": 0.9909,
+    "group12300": 0.9971,
+    "group13000": 0.9425,
+    "group20085": 0.9961,
+    "group44000": 0.9494,
+    "group50600": 0.9916,
+    "group77000": 1.0,
+    "group90100": 0.971,
+    "group92000": 1.0
+  },
+  "clean_false_alarms": {
+    "conf0.25": {
+      "boards": 500,
+      "false_boxes_per_board": 0.0,
+      "pct_boards_with_false_alarm": 0.0,
+      "by_class": {}
+    },
+    "conf0.5": {
+      "boards": 500,
+      "false_boxes_per_board": 0.0,
+      "pct_boards_with_false_alarm": 0.0,
+      "by_class": {}
+    }
+  },
+  "misalignment": {
+    "shift_1px": {
+      "test": {
+        "images": 500,
+        "mAP50": 0.9766,
+        "mAP50-95": 0.7205,
+        "precision": 0.9688,
+        "recall": 0.9512,
+        "AP50_per_class": {
+          "open": 0.9762,
+          "short": 0.9498,
+          "mousebite": 0.977,
+          "spur": 0.9707,
+          "copper": 0.9893,
+          "pin-hole": 0.9963
+        }
+      },
+      "clean_false_alarms": {
+        "conf0.25": {
+          "boards": 500,
+          "false_boxes_per_board": 0.012,
+          "pct_boards_with_false_alarm": 1.2,
+          "by_class": {
+            "mousebite": 5,
+            "spur": 1
+          }
+        },
+        "conf0.5": {
+          "boards": 500,
+          "false_boxes_per_board": 0.002,
+          "pct_boards_with_false_alarm": 0.2,
+          "by_class": {
+            "spur": 1
+          }
+        }
+      }
+    },
+    "shift_3px": {
+      "test": {
+        "images": 500,
+        "mAP50": 0.9161,
+        "mAP50-95": 0.6593,
+        "precision": 0.9083,
+        "recall": 0.8507,
+        "AP50_per_class": {
+          "open": 0.9307,
+          "short": 0.8585,
+          "mousebite": 0.8962,
+          "spur": 0.8389,
+          "copper": 0.9868,
+          "pin-hole": 0.9855
+        }
+      },
+      "clean_false_alarms": {
+        "conf0.25": {
+          "boards": 500,
+          "false_boxes_per_board": 0.966,
+          "pct_boards_with_false_alarm": 43.0,
+          "by_class": {
+            "mousebite": 231,
+            "open": 33,
+            "copper": 10,
+            "pin-hole": 93,
+            "spur": 111,
+            "short": 5
+          }
+        },
+        "conf0.5": {
+          "boards": 500,
+          "false_boxes_per_board": 0.294,
+          "pct_boards_with_false_alarm": 16.4,
+          "by_class": {
+            "mousebite": 60,
+            "pin-hole": 32,
+            "spur": 49,
+            "copper": 2,
+            "open": 4
+          }
+        }
+      }
+    }
+  },
+  "speed": {
+    "batch1_end_to_end_ms_median": 8.8,
+    "fps": 113.8
+  },
+  "errors": {
+    "conf": 0.25,
+    "iou": 0.5,
+    "missed_by_class": {
+      "open": 16,
+      "short": 29,
+      "spur": 15,
+      "mousebite": 7,
+      "pin-hole": 3,
+      "copper": 4
+    },
+    "false_positives_by_class": {
+      "mousebite": 89,
+      "open": 45,
+      "spur": 35,
+      "short": 16,
+      "pin-hole": 8,
+      "copper": 6
+    },
+    "false_positive_kinds": {
+      "wrong_class": 94,
+      "unlabelled_change": 65,
+      "loose_box": 14,
+      "nothing_there": 26
+    },
+    "misclassified": {
+      "open->mousebite": 11,
+      "short->spur": 7,
+      "spur->short": 5,
+      "copper->spur": 2,
+      "pin-hole->mousebite": 2,
+      "spur->mousebite": 2,
+      "mousebite->pin-hole": 1,
+      "mousebite->open": 1,
+      "short->copper": 2
+    },
+    "note": "test images; a defect counts as found only with the right class at IoU >= 0.5"
+  }
+}
