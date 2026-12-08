@@ -106,6 +106,8 @@ On the E03 model, `evaluate.py` produces:
 
 **Done when:** a results table with DeepPCB and PKU mAP50 side by side is in `logs.md`.
 
+> In progress 2026-12-08: data built (board-disjoint, 0.27 GB at JPEG q80). E04 zero-shot = 0.000 mAP50. E05 training.
+
 ## Phase 5: One targeted improvement (≈ 2 h)
 
 Pick **one** (two if time allows), guided by the Phase 3 findings:
@@ -113,6 +115,8 @@ Pick **one** (two if time allows), guided by the Phase 3 findings:
 - **E08 Reference-aware input (recommended):** pack `[test, template, |test − template|]` into the 3 RGB channels of each DeepPCB image. No architecture change is needed because the images are single-channel binary. Retrain like E03. Expected: fewer via/pin-hole false alarms, better `short` recall, and fewer clean-board false alarms.
 - **E09 Severity-aware thresholds:** per-class confidence thresholds chosen on val (a low threshold for `open`/`short`, a higher one for cosmetic classes). Report recall on critical classes against false alarms per clean board. No retraining.
 - **E10 Slightly larger model:** YOLO11s only if E03 is clearly capacity-limited (it probably isn't).
+
+> ✅ 2026-12-08: E08 test mAP50 0.980 with 0% clean-board false alarms (E03: 0.951, 58%). Added E08b (templates randomly shifted ≤ 2 px in training): 0.984, and 0.950 under a 3 px misalignment (E08 0.916). E09 thresholds did not transfer from the small val set. E10 skipped (not capacity-limited). See logs.md.
 
 ## Phase 6: Final training and evaluation (≈ 1–2 h)
 

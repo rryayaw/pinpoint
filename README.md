@@ -16,8 +16,9 @@ tested on colour boards (PKU-Market-PCB) with a board-disjoint split.
 | 1 DeepPCB data (YOLO conversion, board-group split, E00 check) | ✅ done |
 | 2 Baselines (E01–E03): E03 test mAP50 0.951 in 12 min on MPS | ✅ done |
 | 3 Baseline analysis: no seen/unseen gap; 58% of clean boards get a false alarm | ✅ done |
-| 4 Colour boards (PKU-Market-PCB) | in progress |
-| 5–6 Reference-aware improvement, final run | planned |
+| 4 Colour boards (PKU-Market-PCB): DeepPCB model scores 0.000 zero-shot; colour training in progress | in progress |
+| 5 Reference-aware input (E08b): test mAP50 0.984, 0% false alarms on clean boards | ✅ done |
+| 6 Final run, export, demo | planned |
 
 ## Setup (macOS, Apple Silicon)
 Everything (Python, venv, caches, data, runs) stays inside this folder.
@@ -36,6 +37,8 @@ python src/smoke_test.py                         # MPS + YOLO11n check -> result
 bash src/download_deeppcb.sh                     # -> data/raw/deeppcb (≈132 MB)
 python src/prepare_deeppcb.py                    # -> data/yolo/deeppcb + configs/deeppcb.yaml
 python src/data_check_deeppcb.py                 # -> results/E00_data_check/
+python src/prepare_deeppcb_ref.py [--max-shift 2]  # -> data/yolo/deeppcb_ref[_shift2] (E08/E08b inputs)
+python src/prepare_pku.py                        # -> data/yolo/pku (streams from Hugging Face, ~20 min, 0.27 GB)
 ```
 Run all commands from the project root. `data/`, `.venv/`, `.cache/`, `runs/` and model weights are not committed.
 

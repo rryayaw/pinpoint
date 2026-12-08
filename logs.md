@@ -9,10 +9,10 @@ How to use this file:
 
 ## Current direction
 
-- **Phase:** 3 (Analysis) ✅ done 2026-12-08. Now: Phase 4 (PKU-Market-PCB colour boards). User asked to run Phases 3–6 end to end.
-- **Working on:** Phase 4: inspect the PKU mirror, build a board-disjoint tiled subset ≤ 0.3 GB.
-- **Next action:** Phase 4 (E04–E06), then Phase 5 = E08 reference-aware input (chosen from Phase 3 findings), then Phase 6 final run.
-- **Blockers / open questions:** project name not chosen yet (see Ideas).
+- **Phase:** 5 (reference-aware improvement) ✅ done 2026-12-08. Phase 4 (PKU colour) in progress: data built, E04 done, E05 training.
+- **Working on:** E05 (COCO → PKU, 20 epochs), then E06 (E03 → PKU).
+- **Next action:** E05/E06 analysis (`src/pku_analysis.py`), then Phase 6: final DeepPCB model with the E08b recipe on train+val, final PKU model, one-time test evaluation, export, demo script, model card.
+- **Blockers / open questions:** project name not chosen yet (see Ideas); repo visibility (private).
 
 ---
 
@@ -26,6 +26,11 @@ How to use this file:
 | E02 | 2026-12-08 | DeepPCB test | OpenCV template difference, template shifted 3 px | – | n/a | n/a | 0.064 | 0.262 | IoU 0.5; 1 px shift: P 0.241 R 0.697 |
 | E03a | 2026-12-08 | DeepPCB test | YOLO11n fine-tuned, MPS, patience 5 (stopped at epoch 11) | 6.3 min | 0.898 | 0.610 | 0.868 | 0.838 | superseded: stopped too early by noisy val |
 | **E03** | 2026-12-08 | DeepPCB test | **YOLO11n fine-tuned, MPS, 20 epochs, no early stop** | **12.3 min** | **0.951** | **0.705** | **0.938** | **0.907** | best epoch 17; reproduces ref within ±0.02 ✅ |
+| E04 | 2026-12-08 | PKU test tiles (boards 10–12) | E03 model (DeepPCB) zero-shot on colour | – | 0.000 | 0.000 | 0.000 | 0.015 | class-agnostic mAP50 0.010; 93% of clean tiles flagged at conf 0.25; 0/15 defects on 3 full boards |
+| E09_E03 | 2026-12-08 | DeepPCB test | E03 + per-class thresholds from val | – | – | – | 0.828 | 0.940 | critical (open+short) recall 0.916 → 0.932, clean boards flagged 58.2% → 59.8% |
+| **E08** | 2026-12-08 | DeepPCB test | **YOLO11n reference-aware input (B=test, G=template, R=\|diff\|), 20 epochs** | 13.7 min | **0.980** | **0.729** | 0.968 | 0.963 | short AP50 0.857 → 0.960; **0% clean boards flagged** (E03 58%); 3 px shift: 0.916, 43% flagged |
+| E09_E08 | 2026-12-08 | DeepPCB test | E08 + per-class thresholds from val | – | – | – | 0.969 | 0.952 | critical recall 0.916 vs 0.960 at global 0.25: thresholds don't transfer from a 150-image val |
+| **E08b** | 2026-12-08 | DeepPCB test | **E08 + random template shift ≤ 2 px in train/val** | 13.6 min | **0.984** | **0.736** | – | – | 1 px shift 0.982 · 3 px shift 0.950 (E08 0.916); clean flagged at 3 px 27% (E08 43%) |
 
 ---
 
@@ -33,6 +38,10 @@ How to use this file:
 
 | Date | Decision | Why | Alternatives considered |
 |---|---|---|---|
+| 2026-12-08 | **Final DeepPCB recipe = E08b** (reference-aware input + random ≤ 2 px template shift in training, YOLO11n, 20 epochs, hsv aug off), one global conf threshold 0.25 | Best test mAP50 (0.984), 0% clean-board false alarms when aligned, most robust to misalignment; per-class thresholds (E09) did not transfer | E08 (less robust to shift); E03 + E09 thresholds |
+| 2026-12-08 | PKU tiles stored as JPEG quality 80 (re-encoded from q90 after the first build) | The q90 build was 0.397 GB, over the 0.3 GB cap; q80 = 0.27 GB. Re-downloading would cost ~20 min | Fewer clean tiles (there were already too few); smaller tiles |
+| 2026-12-08 | PKU test = boards 10, 11, 12; val = board 09; train = 01, 04–08 | Board-disjoint (no board in two splits); 10–12 is the held-out set commonly used in the literature | Random tile split (leaks the same board into test; E07 would measure that) |
+| 2026-12-08 | PKU photos downscaled ×0.5 and tiled 640 (stride 512); a box is kept if ≥ 50% is inside the tile; tiles with only slivers are dropped | Median defect 79 px → ~40 px, close to DeepPCB's 38 px, so model input scales match; tiling keeps small defects visible at 640 px | Resize full photo to 640 (defects ~15 px, too small); full-res tiles (4× data, over the size cap) |
 | 2026-12-08 | **Phase 5 will be E08 (reference-aware input)**, plus E09 (per-class thresholds) since it needs no training | Phase 3: 58% of clean boards get a false alarm, and 60% of false positives sit on copper that is identical in the template; only a model that sees the template can rule those out. `short` misses also look obvious next to the template (gallery). | E10 larger model: E03 is not capacity-limited (train mAP still rising, errors are ambiguity not capacity) |
 | 2026-12-08 | E03 trained for the full 20 epochs with early stopping off (`patience=0`), best epoch picked by val | With `patience=5`, the noisy val metric stopped E03a at epoch 11, before LR decay and the final no-mosaic epochs (test 0.898 vs 0.951) | Larger val set (fewer training groups); patience 10 |
 | 2026-12-08 | E01 scored class-agnostically (`single_cls`) | COCO classes can never match PCB classes, so the 6-class mAP is 0 by construction; class-agnostic asks the fairer question "does it box defects at all?" | Report 6-class 0.00 only |
@@ -55,6 +64,8 @@ How to use this file:
 
 | Date | What changed | Why |
 |---|---|---|
+| 2026-12-08 | Added `src/prepare_pku.py`, `src/pku_analysis.py`, `src/thresholds.py`, `src/prepare_deeppcb_ref.py`; E08b (shifted templates) added to Phase 5 | Phase 4–5 tooling; E08b because E08 was fragile to a 3 px misalignment |
+| 2026-12-08 | PKU clean tiles: wanted 1:1 with defect tiles, got 917/35/97 (all available) | Defects are spread over each photo, so few 640 px tiles are completely defect-free |
 | 2026-12-08 | E03 `patience` 5 → 0 (PLAN said 5); early-stopped run kept as E03a | See Decisions; val set too small and noisy for early stopping | 
 | 2026-12-08 | Added `src/train.py`, `src/evaluate.py`, `src/baseline_opencv.py` | Phase 2 tooling, reused in later phases | 
 | 2026-12-08 | Train/val is 850/150, not the planned ≈848/152 | A split by whole board group can only land on group sizes; 848/152 isn't reachable from the trainval groups | 
@@ -69,6 +80,12 @@ How to use this file:
 
 Write each finding as: *what was observed → evidence (experiment ID / figure) → what it means.*
 
+- 2026-12-08 (E08b): **Training with randomly shifted templates (≤ 2 px) fixes most of the misalignment fragility at no cost**: aligned 0.984 (E08 0.980), 1 px 0.982 (0.977), 3 px 0.950 (0.916); clean boards flagged at 3 px 27% (43%). → Final recipe.
+- 2026-12-08 (E08): **Giving the model the golden template is the single biggest improvement**: test mAP50 0.951 → 0.980, `short` AP50 0.857 → 0.960, and **0 false alarms on all 500 clean boards** (E03: 58% of boards). False positives at conf 0.25 fall from 592 to 199, and "nothing there" ones from 358 to 26. Same model size, same speed (8.8 ms/img), +1.4 min training. Caveat: the clean test feeds the template against itself (perfect alignment); with a 3 px shift 43% of boards are flagged again → misalignment matters (E08b).
+- 2026-12-08 (E08): Seen/unseen layouts 0.973 / 0.987, so still no layout gap; weakest groups 13000 (0.943) and 44000 (0.949). Remaining errors: mostly class confusions (open→mousebite 11, short→spur 7) and unlabelled real differences.
+- 2026-12-08 (E09): **Per-class thresholds don't help.** On E03, critical recall 0.916 → 0.932 but clean boards flagged 58% → 60%. On E08 the thresholds picked on val (open 0.675) *lower* test critical recall to 0.916 vs 0.960 at a global 0.25. The 150-image val set is too small to tune six thresholds. → Keep one global threshold.
+- 2026-12-08 (E04): **A DeepPCB-trained model is useless on colour photos**: PKU test mAP50 0.000 (class-agnostic 0.010), 93% of clean tiles flagged at conf 0.25, 0 of 15 defects found on 3 full boards. Binarized scans and green-soldermask photos share no low-level appearance → the colour domain needs its own training data (E05/E06).
+- 2026-12-08 (Phase 4 data): PKU-Market-PCB (HF mirror `KeenForgeAI/PKU-Market-PCB-corrected`): 693 photos, 10 boards, 2,953 boxes; **upstream licence never stated** (research use only; no images are committed beyond a small sample figure). After ×0.5 + 640 tiling: train 2,431 defect + 917 clean tiles (4,392 boxes), val 321 + 35, test 792 + 97 (1,631 boxes); classes balanced (~16% each).
 - 2026-12-08 (Phase 3, E03): **No seen/unseen layout gap on DeepPCB**: test mAP50 0.953 on the 132 seen-layout images and 0.953 on the 368 unseen-layout images (per group 0.90–1.00; weakest 90100 0.901 and 44000 0.908). Contradicts the feasibility hint (P 0.90 vs 0.84) → with a board-group split the model generalises across layouts of the *same style*; the real generalisation question is the domain shift to colour photos (Phase 4).
 - 2026-12-08 (Phase 3, E03): **False alarms on clean boards are the main weakness.** On the 500 defect-free templates: **58% of boards get ≥ 1 false alarm at conf 0.25** (1.29 false boxes per board); 33% at conf 0.5 (0.52/board). Mostly `short` (212), `pin-hole` (146), `open` (121). On a real line, where > 99% of boards are good, this would stop the line on every other board. → Strongest motivation for the reference-aware model (E08).
 - 2026-12-08 (Phase 3, E03): **What false positives are** (592 on test at conf 0.25): 60% on copper that is identical in the template (vias, pads, silkscreen digits, stubs: `results/E03/gallery_false_positives.jpg`), 17% on a real test/template difference with no label (probable label gaps or misalignment; e.g. a clear copper blob in 12100 with no label), 16% on a real defect but wrong class/duplicate, 6% right class but box IoU < 0.5. → The reported precision is slightly pessimistic (label gaps), but most false alarms are genuine "can't tell a via from a pin-hole without the template" mistakes.
@@ -91,6 +108,18 @@ Write each finding as: *what was observed → evidence (experiment ID / figure) 
 ---
 
 ## Experiment notes
+
+### Phase 5: E08, E08b, E09 (2026-12-08)
+- **E08** data `python src/prepare_deeppcb_ref.py` → `data/yolo/deeppcb_ref/` (PNG, 163 MB). Train `python src/train.py --id E08 --data configs/deeppcb_ref.yaml --epochs 20 --batch 8 --patience 0 --seed 0 hsv_h=0 hsv_s=0 hsv_v=0` (hue/sat/value aug off because the channels are not colours). 13.7 min (PKU download ran at the same time), best epoch 17, val mAP50 0.989. Test 0.980 / 0.729, P 0.968, R 0.963. Per class AP50: open 0.977 · short 0.960 · mousebite 0.978 · spur 0.978 · copper 0.989 · pin-hole 0.999.
+- E08 analysis `python src/analyze.py --id E08 --weights runs/E08/weights/best.pt --variant ref`: clean 0.0 FA/board at 0.25 and 0.5; 1 px shift 0.977 (1.2% boards flagged); 3 px 0.916 (43.0% at 0.25, 16.4% at 0.5). FP kinds: wrong class 94, unlabelled change 65, nothing there 26, loose box 14. Speed 8.8 ms.
+- **E08b** `python src/prepare_deeppcb_ref.py --max-shift 2` (one fixed random shift per train/val template, seed 0; 166 MB) → train as E08 on `configs/deeppcb_ref_shift2.yaml`: 13.6 min, best epoch 17. Test 0.984 / 0.736; short AP50 0.972. 1 px 0.982 (1.4% flagged); 3 px 0.950 (26.8% at 0.25, 11.2% at 0.5).
+- **E09** `cd src && python thresholds.py --id E09_E03 --weights runs/E03/weights/best.pt` and `--id E09_E08 ... --variant ref`. Rule: open/short = highest val threshold with recall ≥ 0.95, others = best val F1. E03 thresholds: open 0.4, short 0.05, mousebite 0.675, spur 0.55, copper 0.375, pin-hole 0.425. E08: open 0.675, short 0.075, mousebite 0.6, spur 0.55, copper 0.125, pin-hole 0.325.
+- Commits: `8e48933` E08 data, `d803c22` E09_E03, `f3850b8` E08, `22cc2a5` E09_E08, `bfadef9` E08b.
+
+### Phase 4: PKU data and E04 (2026-12-08)
+- `python src/prepare_pku.py`: streams each of 693 photos from the HF mirror (download → tile → delete; 5 retries, the first run died after 19 min on a CDN error), ≈ 20 min. 0.397 GB at JPEG q90 → re-encoded in place to q80: **0.27 GB**. 3 downscaled full test boards kept in `data/yolo/pku/full_test/` for whole-board demos. Sample labelled tiles: `results/E04_pku_data/sample_tiles.jpg` (boxes on the defects, class mapping correct).
+- **E04** `python src/evaluate.py --id E04 --weights runs/E03/weights/best.pt --data configs/pku.yaml` (+ `--single-cls`), and `python src/pku_analysis.py --id E04 --weights runs/E03/weights/best.pt` (clean tiles: 5.4 false boxes/tile, 92.8% flagged at 0.25; 1.19 / 79.4% at 0.5). Note: the commit message of `1bee98f` says "79% at conf 0.25"; the 79% is at conf 0.5.
+- Commits: `753dcf5` data, `e8840dc` E04, `1bee98f` pku_analysis.py.
 
 ### Phase 3: E03 analysis (2026-12-08)
 - `python src/analyze.py --id E03 --weights runs/E03/weights/best.pt` (≈ 40 s). Output `results/E03/analysis.json`, `gallery_false_positives.jpg`, `gallery_missed.jpg`.
