@@ -65,12 +65,14 @@ Each experiment gets an ID (`E01`, `E02`, …). Its folder name, its log entry a
 |---|---|---|
 | E01 | YOLO11n COCO weights, no training | shows that fine-tuning is needed (expected ≈ 0 mAP) |
 | E02 | OpenCV template difference (`absdiff` → threshold → morphology → contours → boxes), aligned and with a 3 px shift | classical, training-free reference; shows sensitivity to alignment |
-| E03 | **YOLO11n fine-tuned, MPS**: imgsz 640, batch 8, epochs ≈ 20, patience 5, seed 0 | **core baseline**: reproduce ≈ 0.96 mAP50 on this Mac |
+| E03 | **YOLO11n fine-tuned, MPS**: imgsz 640, batch 8, epochs 20, ~~patience 5~~ patience 0 (no early stop), seed 0 | **core baseline**: reproduce ≈ 0.96 mAP50 on this Mac |
 
 - Log the wall-clock time for E03. A rough guess is 30–60 min on a MacBook Air, against 9 min on the RTX 3060.
 - If MPS crashes or gives NaN losses: retry with `amp=False` / `workers=0`, then fall back to the Windows PC. Log which one worked.
 
 **Done when:** E03 test mAP50 is within ±0.02 of 0.9585 (or the gap is explained).
+
+> ✅ 2026-12-08: E03 test mAP50 0.951 in 12.3 min on MPS. E03 ran with `patience=0` (early stopping off); the `patience=5` run (E03a) stopped at epoch 11 and scored 0.898. See logs.md.
 
 ## Phase 3: Baseline analysis (≈ 1 h, no training)
 
