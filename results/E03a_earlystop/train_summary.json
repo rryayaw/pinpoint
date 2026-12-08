@@ -1,0 +1,31 @@
+{
+  "id": "E03a",
+  "model": "yolo11n.pt",
+  "config": {
+    "data": "/Users/ray/Code/ComputerVisionProject/configs/deeppcb.yaml",
+    "epochs": 20,
+    "imgsz": 640,
+    "batch": 8,
+    "patience": 5,
+    "seed": 0,
+    "deterministic": true,
+    "device": "mps",
+    "plots": true
+  },
+  "env": {
+    "python": "3.12.16",
+    "torch": "2.15.0",
+    "ultralytics": "8.4.227",
+    "device": "mps"
+  },
+  "train_minutes": 6.3,
+  "epochs_run": 11,
+  "best_epoch": 6,
+  "val_at_best": {
+    "mAP50": 0.8862,
+    "mAP50-95": 0.6153,
+    "precision": 0.8653,
+    "recall": 0.799
+  },
+  "weights": "runs/E03a/weights/best.pt"
+}
