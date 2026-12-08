@@ -1,0 +1,55 @@
+{
+  "id": "E06",
+  "weights": "runs/E06/weights/best.pt",
+  "data": "configs/pku.yaml",
+  "split": "test",
+  "class_agnostic": false,
+  "mAP50": 0.9402,
+  "mAP50-95": 0.46,
+  "precision": 0.913,
+  "recall": 0.9206,
+  "speed_ms_per_image": {
+    "preprocess": 0.18,
+    "inference": 2.26,
+    "loss": 0.0,
+    "postprocess": 6.54
+  },
+  "per_class": {
+    "open": {
+      "precision": 0.996,
+      "recall": 0.9582,
+      "AP50": 0.9749,
+      "AP50-95": 0.4877
+    },
+    "short": {
+      "precision": 0.7922,
+      "recall": 0.8896,
+      "AP50": 0.9142,
+      "AP50-95": 0.386
+    },
+    "mousebite": {
+      "precision": 0.9763,
+      "recall": 0.9369,
+      "AP50": 0.9641,
+      "AP50-95": 0.5197
+    },
+    "spur": {
+      "precision": 0.8042,
+      "recall": 0.8922,
+      "AP50": 0.9165,
+      "AP50-95": 0.4934
+    },
+    "copper": {
+      "precision": 0.962,
+      "recall": 0.9011,
+      "AP50": 0.9505,
+      "AP50-95": 0.4864
+    },
+    "pin-hole": {
+      "precision": 0.9473,
+      "recall": 0.9456,
+      "AP50": 0.9209,
+      "AP50-95": 0.3871
+    }
+  }
+}

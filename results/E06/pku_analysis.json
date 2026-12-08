@@ -1,0 +1,50 @@
+{
+  "id": "E06",
+  "weights": "runs/E06/weights/best.pt",
+  "clean_tiles": {
+    "tiles": 97,
+    "conf0.25": {
+      "false_boxes_per_tile": 0.454,
+      "pct_tiles_flagged": 43.3
+    },
+    "conf0.5": {
+      "false_boxes_per_tile": 0.01,
+      "pct_tiles_flagged": 1.0
+    }
+  },
+  "full_boards_conf0.25": [
+    {
+      "board": "10_short_01.jpg",
+      "size": [
+        1008,
+        1120
+      ],
+      "defects": 5,
+      "found": 4,
+      "false_boxes": 2,
+      "seconds": 0.048
+    },
+    {
+      "board": "11_open_circuit_01.jpg",
+      "size": [
+        1124,
+        1141
+      ],
+      "defects": 5,
+      "found": 5,
+      "false_boxes": 0,
+      "seconds": 0.05
+    },
+    {
+      "board": "12_missing_hole_01.jpg",
+      "size": [
+        1265,
+        1264
+      ],
+      "defects": 5,
+      "found": 5,
+      "false_boxes": 3,
+      "seconds": 0.081
+    }
+  ]
+}
