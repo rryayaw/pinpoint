@@ -1,4 +1,4 @@
-# Project Log: PCB Defect Detector
+# Project Log: PinPoint (PCB Defect Detector)
 
 How to use this file:
 - **Current direction** is always kept up to date (overwrite it).
@@ -11,8 +11,8 @@ How to use this file:
 
 - **Phase:** all phases (0–6) ✅ done 2026-12-08. See **Closing summary** below.
 - **Working on:** nothing; the project is ready for the report.
-- **Next action (optional):** pick a project name; decide repo visibility; optional extras from Ideas (E07 random-split inflation, larger val set, SAHI).
-- **Blockers / open questions:** project name; repo is private.
+- **Next action (optional):** try the local demo app (`python app/server.py`); optional extras from Ideas (E07 random-split inflation, larger val set, SAHI).
+- **Blockers / open questions:** none.
 
 ## Closing summary (2026-12-08)
 
@@ -52,6 +52,7 @@ Note (2026-12-08): all mAP50-95 values above were re-scored with `rect=False` (s
 
 | Date | Decision | Why | Alternatives considered |
 |---|---|---|---|
+| 2026-12-10 | **Project name: PinPoint.** Repo renamed to https://github.com/rryayaw/pinpoint and kept **private** | Chosen by the user | Golden Board, Via Negativa, TraceGuard, Mousebite, OpenShort, Copper Cop, Spot the Difference |
 | 2026-12-08 | E07 (random-split inflation) skipped | Optional in the plan; each PKU run costs 50–70 min on the Mac, and the board-disjoint result already answers the main question | Run it (≈ 1 h) |
 | 2026-12-08 | **Colour model = E05** (by the frozen rule: higher PKU val mAP50, 0.969 vs 0.966), even though E06 later scored higher on test | Changing the pick after seeing test would be test-set selection; the difference is reported as a finding instead | Switch to E06 |
 | 2026-12-08 | Long trainings run detached (`nohup … &`, PID in `runs/<id>.pid`); `train.py --resume` added | E05 was killed twice (shell 30-min background limit, then a session restart) at epoch 7; resumed from `last.pt` | Keep the session-bound background shell |
@@ -212,6 +213,6 @@ Write each finding as: *what was observed → evidence (experiment ID / figure) 
 
 ## Ideas / parking lot
 
-- Project name candidates: see the chat of 2026-12-04, pick one and record it under Decisions.
+- ~~Project name candidates: see the chat of 2026-12-04, pick one and record it under Decisions.~~ Chosen 2026-12-10: PinPoint.
 - SAHI vs manual tiling for full-board inference.
 - DsPCBSD+ (real factory defects) as a stretch test set.

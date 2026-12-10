@@ -1,4 +1,4 @@
-# PCB Defect Detector: Project Plan
+# PinPoint (PCB Defect Detector): Project Plan
 
 Source context: [PCB_PROJECT_CONTEXT.md](PCB_PROJECT_CONTEXT.md). Running record: [logs.md](logs.md).
 This plan is the intended route. When reality differs, change this file and record the reason in `logs.md`.

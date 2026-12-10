@@ -1,4 +1,4 @@
-# PCB Defect Detector
+# PinPoint: PCB Defect Detector
 
 University computer-vision project: a YOLO11n detector for six bare-PCB defect types
 (`open`, `short`, `mousebite`, `spur`, `copper`, `pin-hole`), trained on DeepPCB and then

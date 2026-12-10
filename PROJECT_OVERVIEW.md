@@ -1,4 +1,4 @@
-# PCB Defect Detector: Project Overview
+# PinPoint (PCB Defect Detector): Project Overview
 
 ## What the project is
 This project builds a computer-vision system that finds manufacturing defects on bare printed circuit boards (PCBs), the boards before any components are mounted. Factories already do this with automated optical inspection (AOI) machines. The goal is to see how far a small, lightly trained deep-learning detector can go on the same task, and to be honest about where it breaks down.

@@ -1,4 +1,4 @@
-# Model card: PCB defect detector (final models)
+# Model card: PinPoint PCB defect detector (final models)
 
 Two YOLO11n detectors (2.6 M parameters, 5.5 MB) for six bare-PCB defect types:
 `open`, `short`, `mousebite`, `spur`, `copper` (spurious copper), `pin-hole`.
