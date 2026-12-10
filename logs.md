@@ -83,6 +83,7 @@ Note (2026-12-08): all mAP50-95 values above were re-scored with `rect=False` (s
 
 | Date | What changed | Why |
 |---|---|---|
+| 2026-12-10 | Added `app/` (local web demo: `server.py` on Python's standard-library HTTP server + a single `index.html`) | User asked for a bare-minimum frontend to test the models; no new dependencies. Smoke test: random DeepPCB sample 9/9 and 6/6 defects, PKU board 11 5/5 |
 | 2026-12-08 | `evaluate.py` and `analyze.py` validate with `rect=False`; all models re-scored (`19fc57f`) | Ultralytics' default rect validation pads square 640 px inputs to 672 px, which lowered mAP50-95 by 0.02–0.07 (mAP50 ≤ 0.004). Found because the ONNX export (which always validates without rect) scored 0.792 vs 0.721 for the same weights |
 | 2026-12-08 | Phase 6 colour model is E05 as trained (no train+val retrain); ONNX export added `onnx`, `onnxruntime`, `onnxslim` to the lock file | See Decisions; the export needs them |
 | 2026-12-08 | Added `src/prepare_pku.py`, `src/pku_analysis.py`, `src/thresholds.py`, `src/prepare_deeppcb_ref.py`; E08b (shifted templates) added to Phase 5 | Phase 4–5 tooling; E08b because E08 was fragile to a 3 px misalignment |

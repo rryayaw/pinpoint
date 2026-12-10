@@ -25,6 +25,11 @@ All phases done (2026-12-08). Final models and numbers: [results/E-final/MODEL_C
 ![summary](results/E-final/summary.png)
 
 ## Try it
+**Web demo (local):** `source env.sh && python app/server.py`, then open http://127.0.0.1:8765.
+Pick *Scan + template* or *Colour photo*, then press **Random test sample** (true defects in green, predictions in red)
+or upload your own images. Standard library server, no extra packages; it only listens on 127.0.0.1.
+
+Command line:
 ```bash
 source env.sh
 # binarized scan + its golden template (reference-aware model)
@@ -59,6 +64,7 @@ Run all commands from the project root. `data/`, `.venv/`, `.cache/`, `runs/` an
 ## Layout
 ```
 src/        scripts (download, prepare, train, evaluate, analyze, predict)
+app/        minimal local web demo (server.py + index.html)
 configs/    Ultralytics dataset YAMLs
 results/    one small folder per experiment (metrics, figures), committed
 ```

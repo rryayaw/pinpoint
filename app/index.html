@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PinPoint</title>
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f6f6f4; --text: #191919; --muted: #666666; --line: #e2e2de;
+    --accent: #257de0; --accent-text: #ffffff; --pred: #d93025; --truth: #0a8a1f; --err-bg: #fdecea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161616; --panel: #212121; --text: #efefef; --muted: #9c9c9c; --line: #333333;
+            --accent: #338ced; --pred: #ff6b5e; --truth: #3cc75a; --err-bg: #3a1d1b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 14px; }
+  .seg button { flex: 1; border: 0; background: transparent; color: var(--text); padding: 8px; font: inherit; cursor: pointer; }
+  .seg button.on { background: var(--accent); color: var(--accent-text); }
+  label { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 4px; }
+  .hint { color: var(--muted); font-size: 12px; font-weight: 400; }
+  input[type=file] { width: 100%; font-size: 13px; color: var(--text); }
+  input[type=range] { width: 100%; }
+  input[type=number] { width: 90px; padding: 4px 6px; font: inherit; background: var(--bg); color: var(--text);
+                       border: 1px solid var(--line); border-radius: 6px; }
+  .row { display: flex; gap: 8px; margin-top: 16px; }
+  .btn { flex: 1; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); font: inherit; cursor: pointer;
+         background: var(--bg); color: var(--text); }
+  .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .btn:disabled { opacity: .55; cursor: progress; }
+  .thumbs { display: flex; gap: 8px; margin-top: 12px; }
+  .thumbs figure { margin: 0; flex: 1; font-size: 12px; color: var(--muted); }
+  .thumbs img { width: 100%; border-radius: 6px; border: 1px solid var(--line); display: block; }
+  .result img { width: 100%; border-radius: 8px; border: 1px solid var(--line); display: block; }
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); margin: 0 0 8px; flex-wrap: wrap; }
+  .sw { display: inline-block; width: 12px; height: 12px; border: 2px solid; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+  .summary { font-weight: 600; margin: 0 0 8px; }
+  .empty { color: var(--muted); text-align: center; padding: 60px 16px; border: 1px dashed var(--line); border-radius: 8px; }
+  .error { background: var(--err-bg); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PinPoint</h1>
+  <p class="sub">Bare-PCB defect detector: open, short, mousebite, spur, spurious copper, pin-hole.</p>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="seg" role="tablist">
+        <button id="m-scan" class="on" type="button">Scan + template</button>
+        <button id="m-photo" type="button">Colour photo</button>
+      </div>
+      <p class="hint" id="mode-hint"></p>
+
+      <label>Board image <span class="hint" id="img-hint"></span></label>
+      <input type="file" id="f-image" accept="image/*">
+
+      <div id="tpl-block">
+        <label>Golden template <span class="hint">defect-free image of the same area, aligned</span></label>
+        <input type="file" id="f-template" accept="image/*">
+      </div>
+
+      <label>Confidence threshold: <span id="conf-val">0.25</span></label>
+      <input type="range" id="conf" min="0.05" max="0.95" step="0.05" value="0.25">
+
+      <div id="scale-block" hidden>
+        <label>Downscale before tiling <span class="hint">0.5 for PKU-size photos (defects ≈ 40 px after scaling)</span></label>
+        <input type="number" id="scale" min="0.1" max="2" step="0.05" value="0.5">
+      </div>
+
+      <div class="row">
+        <button class="btn" id="b-sample" type="button">Random test sample</button>
+        <button class="btn primary" id="b-run" type="button">Detect</button>
+      </div>
+
+      <div class="thumbs" id="thumbs"></div>
+    </section>
+
+    <section class="result">
+      <div id="err"></div>
+      <div class="legend">
+        <span><span class="sw" style="border-color:var(--pred)"></span>prediction</span>
+        <span><span class="sw" style="border-color:var(--truth)"></span>ground truth (samples only)</span>
+      </div>
+      <p class="summary" id="summary"></p>
+      <div id="out"><div class="empty">Pick a mode, then load a random test sample or upload your own images.</div></div>
+      <table id="tbl" hidden>
+        <thead><tr><th>#</th><th>Class</th><th>Confidence</th><th>Box (x1, y1, x2, y2)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const NAMES = ["open", "short", "mousebite", "spur", "copper", "pin-hole"];
+const state = { mode: "scan", image: null, template: null, truth: null, scale: null, name: null };
+
+const HINTS = {
+  scan: ["Binarized scan (DeepPCB style). The model compares it with the template.", "grayscale scan, e.g. 640×640"],
+  photo: ["Colour photo of a whole board. It is cut into 640 px tiles and the results are merged.", "colour photo"],
+};
+
+function setMode(mode) {
+  state.mode = mode;
+  $("m-scan").classList.toggle("on", mode === "scan");
+  $("m-photo").classList.toggle("on", mode === "photo");
+  $("tpl-block").hidden = mode !== "scan";
+  $("scale-block").hidden = mode !== "photo";
+  $("mode-hint").textContent = HINTS[mode][0];
+  $("img-hint").textContent = HINTS[mode][1];
+  clearInputs();
+}
+
+function clearInputs() {
+  Object.assign(state, { image: null, template: null, truth: null, scale: null, name: null });
+  $("f-image").value = ""; $("f-template").value = "";
+  renderThumbs();
+}
+
+function renderThumbs() {
+  const t = [];
+  if (state.image) t.push(`<figure><img src="${state.image}" alt="board"><figcaption>board${state.name ? " · " + state.name : ""}</figcaption></figure>`);
+  if (state.mode === "scan" && state.template) t.push(`<figure><img src="${state.template}" alt="template"><figcaption>template</figcaption></figure>`);
+  $("thumbs").innerHTML = t.join("");
+}
+
+const readFile = (file) => new Promise((res, rej) => {
+  const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file);
+});
+
+$("f-image").onchange = async (e) => {
+  if (!e.target.files[0]) return;
+  state.image = await readFile(e.target.files[0]); state.truth = null; state.scale = null; state.name = null; renderThumbs();
+};
+$("f-template").onchange = async (e) => {
+  if (!e.target.files[0]) return;
+  state.template = await readFile(e.target.files[0]); state.truth = null; renderThumbs();
+};
+$("conf").oninput = (e) => { $("conf-val").textContent = Number(e.target.value).toFixed(2); };
+$("m-scan").onclick = () => setMode("scan");
+$("m-photo").onclick = () => setMode("photo");
+
+function showError(msg) { $("err").innerHTML = msg ? `<div class="error"></div>` : ""; if (msg) $("err").firstChild.textContent = msg; }
+
+function busy(on) { $("b-run").disabled = on; $("b-sample").disabled = on; $("b-run").textContent = on ? "Working…" : "Detect"; }
+
+$("b-sample").onclick = async () => {
+  showError(""); busy(true);
+  try {
+    const r = await fetch(`/api/sample?kind=${state.mode}`); const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    Object.assign(state, { image: d.image, template: d.template || null, truth: d.truth, scale: d.scale ?? null, name: d.name });
+    $("f-image").value = ""; $("f-template").value = "";
+    renderThumbs(); busy(false); await detect();
+  } catch (e) { showError("Could not load a sample: " + e.message); busy(false); }
+};
+
+$("b-run").onclick = () => detect();
+
+async function detect() {
+  showError("");
+  if (!state.image) return showError("Choose a board image first (or load a random test sample).");
+  if (state.mode === "scan" && !state.template) return showError("Scan mode needs a golden template image.");
+  busy(true);
+  try {
+    const body = { mode: state.mode, image: state.image, template: state.template, truth: state.truth,
+                   conf: Number($("conf").value), scale: state.scale ?? Number($("scale").value) };
+    const r = await fetch("/api/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    $("out").innerHTML = `<img src="${d.annotated}" alt="detections">`;
+    let s = `${d.detections.length} defect${d.detections.length === 1 ? "" : "s"} found · ${d.ms} ms`;
+    if (state.truth) s += ` · ${state.truth.length} labelled in this test sample`;
+    $("summary").textContent = s;
+    $("tbl").hidden = d.detections.length === 0;
+    $("tbl").querySelector("tbody").innerHTML = d.detections.map((x, i) =>
+      `<tr><td>${i + 1}</td><td>${x.class}</td><td class="num">${x.confidence.toFixed(2)}</td><td class="num">${x.box.join(", ")}</td></tr>`).join("");
+  } catch (e) { showError("Detection failed: " + e.message); }
+  busy(false);
+}
+
+setMode("scan");
+</script>
+</body>
+</html>
