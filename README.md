@@ -6,6 +6,7 @@ tested on colour boards (PKU-Market-PCB) with a board-disjoint split.
 
 - **What and why:** [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md)
 - **Phased plan and experiment IDs:** [PLAN.md](PLAN.md)
+- **Final findings (start here):** [findings.md](findings.md)
 - **Running log** (current direction, decisions, findings, results): [logs.md](logs.md)
 - **Feasibility-study handoff:** [PCB_PROJECT_CONTEXT.md](PCB_PROJECT_CONTEXT.md)
 
