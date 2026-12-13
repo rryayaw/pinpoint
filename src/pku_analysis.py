@@ -43,13 +43,13 @@ def iou(a, b):
     return inter / max((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter, 1e-9)
 
 
-def predict_board(model, img, conf):
+def predict_board(model, img, conf, device="mps"):
     boxes, scores, cls = [], [], []
     tiles, offs = [], []
     for y0 in starts(img.shape[0]):
         for x0 in starts(img.shape[1]):
             tiles.append(img[y0:y0 + TILE, x0:x0 + TILE]); offs.append((x0, y0))
-    for r, (x0, y0) in zip(model.predict(tiles, conf=conf, verbose=False, device="mps", batch=8), offs):
+    for r, (x0, y0) in zip(model.predict(tiles, conf=conf, verbose=False, device=device, batch=8), offs):
         b = r.boxes
         if len(b):
             xy = b.xyxy.cpu().numpy() + np.array([x0, y0, x0, y0])
