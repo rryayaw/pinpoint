@@ -1,199 +1,34 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PinPoint</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PinPoint | PCB inspection</title>
 <style>
-  :root {
-    --bg: #ffffff; --panel: #f6f6f4; --text: #191919; --muted: #666666; --line: #e2e2de;
-    --accent: #257de0; --accent-text: #ffffff; --pred: #d93025; --truth: #0a8a1f; --err-bg: #fdecea;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #161616; --panel: #212121; --text: #efefef; --muted: #9c9c9c; --line: #333333;
-            --accent: #338ced; --pred: #ff6b5e; --truth: #3cc75a; --err-bg: #3a1d1b; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  .sub { color: var(--muted); margin: 0 0 20px; }
-  .layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
-  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 14px; }
-  .seg button { flex: 1; border: 0; background: transparent; color: var(--text); padding: 8px; font: inherit; cursor: pointer; }
-  .seg button.on { background: var(--accent); color: var(--accent-text); }
-  label { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 4px; }
-  .hint { color: var(--muted); font-size: 12px; font-weight: 400; }
-  input[type=file] { width: 100%; font-size: 13px; color: var(--text); }
-  input[type=range] { width: 100%; }
-  input[type=number] { width: 90px; padding: 4px 6px; font: inherit; background: var(--bg); color: var(--text);
-                       border: 1px solid var(--line); border-radius: 6px; }
-  .row { display: flex; gap: 8px; margin-top: 16px; }
-  .btn { flex: 1; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); font: inherit; cursor: pointer;
-         background: var(--bg); color: var(--text); }
-  .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-  .btn:disabled { opacity: .55; cursor: progress; }
-  .thumbs { display: flex; gap: 8px; margin-top: 12px; }
-  .thumbs figure { margin: 0; flex: 1; font-size: 12px; color: var(--muted); }
-  .thumbs img { width: 100%; border-radius: 6px; border: 1px solid var(--line); display: block; }
-  .result img { width: 100%; border-radius: 8px; border: 1px solid var(--line); display: block; }
-  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); margin: 0 0 8px; flex-wrap: wrap; }
-  .sw { display: inline-block; width: 12px; height: 12px; border: 2px solid; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
-  .summary { font-weight: 600; margin: 0 0 8px; }
-  .empty { color: var(--muted); text-align: center; padding: 60px 16px; border: 1px dashed var(--line); border-radius: 8px; }
-  .error { background: var(--err-bg); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
-  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
-  th { color: var(--muted); font-weight: 600; }
-  td.num { font-variant-numeric: tabular-nums; }
+:root{color-scheme:dark;--bg:#0b1111;--panel:#111a19;--panel2:#172220;--line:#263532;--text:#e9f2ec;--muted:#8da19a;--mint:#b5f36b;--teal:#58d5b0;--red:#ff6b68;--amber:#f3bd67}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 78% -12%,#1b3430 0,transparent 40%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;position:sticky;top:0;background:#0b1111eb;backdrop-filter:blur(14px);z-index:4}.top{width:min(1260px,100%);margin:auto;padding:0 28px;display:flex;align-items:center;gap:14px}.logo{width:34px;height:34px;background:var(--mint);color:#112018;border-radius:10px;display:grid;place-items:center;font-size:19px;font-weight:900}.brand{font-weight:750;letter-spacing:-.03em;font-size:17px}.brand small{display:block;font-size:10px;color:var(--muted);font-weight:500;letter-spacing:.12em;text-transform:uppercase}.nav{margin-left:auto;display:flex;gap:6px}.nav button,.mode button{border:1px solid transparent;color:var(--muted);background:transparent;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:650}.nav button.active{background:#192421;border-color:#30413b;color:var(--text)}main{width:min(1260px,100%);margin:0 auto;padding:36px 28px 70px}.view{display:none}.view.active{display:block}.eyebrow{color:var(--mint);font-size:11px;text-transform:uppercase;letter-spacing:.16em;font-weight:750}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:28px}.intro h1{font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.045em;margin:8px 0}.intro p{color:var(--muted);max-width:690px;margin:8px 0 0}.pill{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:var(--muted);font-size:12px;white-space:nowrap}.pill:before{content:"";display:inline-block;width:7px;height:7px;background:var(--teal);border-radius:50%;margin-right:8px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:30px 0 12px}.section-head h2{font-size:16px;margin:0;letter-spacing:-.02em}.section-head span{font-size:12px;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card,.panel{background:linear-gradient(145deg,#14201e,#101817);border:1px solid var(--line);border-radius:13px}.card{padding:17px}.label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}.value{font-size:30px;font-weight:720;letter-spacing:-.04em;margin:7px 0 2px;font-variant-numeric:tabular-nums}.sub{font-size:11px;color:var(--muted)}.accent{color:var(--mint)}.columns{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin-top:14px}.panel{padding:18px}.panel h3{margin:0 0 14px;font-size:13px}.model-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.model-head h3{margin:0}.tag{font-size:10px;color:var(--mint);border:1px solid #39503b;border-radius:99px;padding:4px 8px;text-transform:uppercase;letter-spacing:.08em}.meter{display:grid;grid-template-columns:95px 1fr 42px;align-items:center;gap:10px;margin:12px 0;font-size:12px}.track{height:6px;border-radius:9px;background:#263431;overflow:hidden}.fill{height:100%;border-radius:9px;background:linear-gradient(90deg,#53c9aa,var(--mint))}.num{text-align:right;font-variant-numeric:tabular-nums}.facts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}.fact{padding:10px;border-radius:9px;background:#0d1514}.fact b{display:block;font-size:14px}.fact span{color:var(--muted);font-size:10px}.table-wrap{overflow:auto}.table{border-collapse:collapse;width:100%;min-width:680px;font-size:12px}.table th,.table td{padding:10px;border-bottom:1px solid var(--line);text-align:left}.table th{color:var(--muted);font-weight:550}.table td:not(:nth-child(2)),.table th:not(:nth-child(2)){font-variant-numeric:tabular-nums}.table tr:last-child td{border:0}.table .final{color:var(--mint)}.hint{color:var(--muted);font-size:11px;margin:12px 0 0}.detect-top{margin-bottom:23px}.detect-top h1{font-size:36px;letter-spacing:-.04em;margin:8px 0}.detect-grid{display:grid;grid-template-columns:380px 1fr;gap:16px;align-items:start}.mode{display:flex;background:#0b1211;border:1px solid var(--line);padding:4px;border-radius:10px;margin-bottom:18px}.mode button{flex:1;padding:9px 8px;font-size:12px}.mode button.active{background:#26352f;color:var(--mint)}.drop{border:1px dashed #3b514a;border-radius:11px;padding:18px;background:#0d1614;position:relative}.drop label{display:block;font-size:12px;font-weight:650;margin-bottom:5px}.drop p{font-size:10px;color:var(--muted);margin:0 0 11px}.drop input{width:100%;font-size:11px;color:var(--muted)}input[type=file]::file-selector-button{background:#20302b;border:1px solid #354940;color:var(--text);padding:7px 9px;border-radius:7px;margin-right:9px;cursor:pointer}.field{margin-top:15px}.field label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px}.field input[type=range]{width:100%;accent-color:var(--mint)}.field input[type=number]{width:90px;border:1px solid var(--line);background:#0c1412;color:var(--text);border-radius:7px;padding:6px}.actions{display:flex;gap:8px;margin-top:18px}.btn{border:1px solid #35443f;color:var(--text);background:#17211f;border-radius:9px;padding:11px 13px;font-weight:650;font-size:12px;cursor:pointer}.btn.primary{background:var(--mint);color:#142018;border-color:var(--mint);flex:1}.btn:disabled{opacity:.5;cursor:wait}.previews{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.previews figure{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}.previews img{width:100%;height:115px;object-fit:contain;background:#0a100f;display:block}.previews figcaption{padding:5px 8px;color:var(--muted);font-size:10px}.notice,.error{border:1px solid #55462a;background:#211b11;padding:12px;border-radius:9px;color:#e7c88d;font-size:12px;margin-bottom:12px}.error{border-color:#633534;background:#241514;color:#ffa4a0}.result-panel{min-height:550px}.result-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.result-meta h2{font-size:15px;margin:0}.legend{font-size:10px;color:var(--muted);display:flex;gap:13px}.legend i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px;background:var(--red)}.legend .green{background:var(--teal)}.summary{color:var(--muted);font-size:12px;margin:0 0 12px}.empty{height:430px;display:grid;place-content:center;text-align:center;border:1px dashed #2d3b37;border-radius:10px;color:var(--muted)}.empty strong{font-size:14px;color:#d5e3da;font-weight:600}.empty span{font-size:11px;margin-top:5px}.out{width:100%;max-height:520px;object-fit:contain;background:#080d0c;border-radius:9px;border:1px solid var(--line);cursor:zoom-in}.results-table{margin-top:14px;max-height:195px;overflow:auto}.results-table table{width:100%;border-collapse:collapse;font-size:11px}.results-table th,.results-table td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}.results-table th{color:var(--muted);font-weight:500}.results-table td:last-child,.results-table th:last-child{text-align:right}.loading{padding:30px;color:var(--muted)}.experiment{margin-top:14px}.modal{display:none;position:fixed;inset:0;background:#000d;z-index:10;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}.modal.open{display:flex}.modal img{max-width:96vw;max-height:94vh;border-radius:10px}@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.detect-grid{grid-template-columns:1fr}.result-panel{min-height:360px}.empty{height:280px}.columns{grid-template-columns:1fr}}@media(max-width:540px){.top{padding:0 16px}main{padding:25px 16px 48px}.intro{display:block}.pill{display:inline-block;margin-top:15px}.nav button{padding:8px 9px}.cards{gap:8px}.card{padding:12px}.value{font-size:25px}.detect-top h1{font-size:29px}.panel{padding:14px}}
 </style>
 </head>
 <body>
+<header><div class="top"><div class="logo">P</div><div class="brand">PinPoint<small>PCB quality intelligence</small></div><nav class="nav"><button id="nav-results" class="active" type="button">Model results</button><button id="nav-detect" type="button">Inspect a board</button></nav></div></header>
 <main>
-  <h1>PinPoint</h1>
-  <p class="sub">Bare-PCB defect detector: open, short, mousebite, spur, spurious copper, pin-hole.</p>
-
-  <div class="layout">
-    <section class="panel">
-      <div class="seg" role="tablist">
-        <button id="m-scan" class="on" type="button">Scan + template</button>
-        <button id="m-photo" type="button">Colour photo</button>
-      </div>
-      <p class="hint" id="mode-hint"></p>
-
-      <label>Board image <span class="hint" id="img-hint"></span></label>
-      <input type="file" id="f-image" accept="image/*">
-
-      <div id="tpl-block">
-        <label>Golden template <span class="hint">defect-free image of the same area, aligned</span></label>
-        <input type="file" id="f-template" accept="image/*">
-      </div>
-
-      <label>Confidence threshold: <span id="conf-val">0.25</span></label>
-      <input type="range" id="conf" min="0.05" max="0.95" step="0.05" value="0.25">
-
-      <div id="scale-block" hidden>
-        <label>Downscale before tiling <span class="hint">0.5 for PKU-size photos (defects ≈ 40 px after scaling)</span></label>
-        <input type="number" id="scale" min="0.1" max="2" step="0.05" value="0.5">
-      </div>
-
-      <div class="row">
-        <button class="btn" id="b-sample" type="button">Random test sample</button>
-        <button class="btn primary" id="b-run" type="button">Detect</button>
-      </div>
-
-      <div class="thumbs" id="thumbs"></div>
-    </section>
-
-    <section class="result">
-      <div id="err"></div>
-      <div class="legend">
-        <span><span class="sw" style="border-color:var(--pred)"></span>prediction</span>
-        <span><span class="sw" style="border-color:var(--truth)"></span>ground truth (samples only)</span>
-      </div>
-      <p class="summary" id="summary"></p>
-      <div id="out"><div class="empty">Pick a mode, then load a random test sample or upload your own images.</div></div>
-      <table id="tbl" hidden>
-        <thead><tr><th>#</th><th>Class</th><th>Confidence</th><th>Box (x1, y1, x2, y2)</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </section>
-  </div>
-</main>
-
+<section id="view-results" class="view active"><div class="intro"><div><div class="eyebrow">Computer vision · model evaluation</div><h1>PCB defect detection,<br>measured and ready to inspect.</h1><p>Training progress and held-out test performance for six defect classes, alongside an image workspace powered by the trained models.</p></div><span class="pill">Local model workspace</span></div><div id="results-body" class="loading">Loading experiment results…</div></section>
+<section id="view-detect" class="view"><div class="detect-top"><div class="eyebrow">Inference workspace</div><h1>Inspect a PCB</h1><p class="sub">Upload a board image, run the trained detector, and review predicted defect locations.</p></div><div id="detect-notice"></div><div class="detect-grid"><section class="panel"><div class="mode"><button id="m-scan" class="active" type="button">Scan + template</button><button id="m-photo" type="button">Colour photo</button></div><p id="mode-hint" class="hint" style="margin:0 0 14px"></p><div class="drop"><label for="f-image">Board image</label><p id="img-hint">Binarized scan</p><input id="f-image" type="file" accept="image/png,image/jpeg,image/bmp"></div><div id="tpl-block" class="drop" style="margin-top:9px"><label for="f-template">Golden template</label><p>Defect-free reference, aligned to the board scan</p><input id="f-template" type="file" accept="image/png,image/jpeg,image/bmp"></div><div class="field"><label>Confidence threshold <b id="conf-val">0.25</b></label><input type="range" id="conf" min="0.05" max="0.95" step="0.05" value="0.25"></div><div id="scale-block" class="field" hidden><label>Image scale <input id="scale" type="number" min="0.1" max="2" step="0.05" value="0.5"></label><p class="hint">0.5 works well for large board photos.</p></div><div class="actions"><button class="btn" id="b-sample" type="button">Load test sample</button><button class="btn primary" id="b-run" type="button">Run inspection</button></div><div id="thumbs" class="previews"></div></section><section class="panel result-panel"><div class="result-meta"><h2>Inspection result</h2><div class="legend"><span><i></i>Prediction</span><span><i class="green"></i>Label</span></div></div><div id="err"></div><p class="summary" id="summary"></p><div id="out"><div class="empty"><div><strong>Ready when you are</strong><br><span>Upload a board or load a held-out test sample.</span></div></div></div><div id="tbl" class="results-table" hidden><table><thead><tr><th>#</th><th>Defect</th><th>Confidence</th><th>Box coordinates</th></tr></thead><tbody></tbody></table></div></section></div></section>
+</main><div class="modal" id="modal"><img id="modal-img" alt="Enlarged annotated PCB"></div>
 <script>
-const $ = (id) => document.getElementById(id);
-const NAMES = ["open", "short", "mousebite", "spur", "copper", "pin-hole"];
-const state = { mode: "scan", image: null, template: null, truth: null, scale: null, name: null };
-
-const HINTS = {
-  scan: ["Binarized scan (DeepPCB style). The model compares it with the template.", "grayscale scan, e.g. 640×640"],
-  photo: ["Colour photo of a whole board. It is cut into 640 px tiles and the results are merged.", "colour photo"],
-};
-
-function setMode(mode) {
-  state.mode = mode;
-  $("m-scan").classList.toggle("on", mode === "scan");
-  $("m-photo").classList.toggle("on", mode === "photo");
-  $("tpl-block").hidden = mode !== "scan";
-  $("scale-block").hidden = mode !== "photo";
-  $("mode-hint").textContent = HINTS[mode][0];
-  $("img-hint").textContent = HINTS[mode][1];
-  clearInputs();
-}
-
-function clearInputs() {
-  Object.assign(state, { image: null, template: null, truth: null, scale: null, name: null });
-  $("f-image").value = ""; $("f-template").value = "";
-  renderThumbs();
-}
-
-function renderThumbs() {
-  const t = [];
-  if (state.image) t.push(`<figure><img src="${state.image}" alt="board"><figcaption>board${state.name ? " · " + state.name : ""}</figcaption></figure>`);
-  if (state.mode === "scan" && state.template) t.push(`<figure><img src="${state.template}" alt="template"><figcaption>template</figcaption></figure>`);
-  $("thumbs").innerHTML = t.join("");
-}
-
-const readFile = (file) => new Promise((res, rej) => {
-  const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file);
-});
-
-$("f-image").onchange = async (e) => {
-  if (!e.target.files[0]) return;
-  state.image = await readFile(e.target.files[0]); state.truth = null; state.scale = null; state.name = null; renderThumbs();
-};
-$("f-template").onchange = async (e) => {
-  if (!e.target.files[0]) return;
-  state.template = await readFile(e.target.files[0]); state.truth = null; renderThumbs();
-};
-$("conf").oninput = (e) => { $("conf-val").textContent = Number(e.target.value).toFixed(2); };
-$("m-scan").onclick = () => setMode("scan");
-$("m-photo").onclick = () => setMode("photo");
-
-function showError(msg) { $("err").innerHTML = msg ? `<div class="error"></div>` : ""; if (msg) $("err").firstChild.textContent = msg; }
-
-function busy(on) { $("b-run").disabled = on; $("b-sample").disabled = on; $("b-run").textContent = on ? "Working…" : "Detect"; }
-
-$("b-sample").onclick = async () => {
-  showError(""); busy(true);
-  try {
-    const r = await fetch(`/api/sample?kind=${state.mode}`); const d = await r.json();
-    if (!r.ok) throw new Error(d.error);
-    Object.assign(state, { image: d.image, template: d.template || null, truth: d.truth, scale: d.scale ?? null, name: d.name });
-    $("f-image").value = ""; $("f-template").value = "";
-    renderThumbs(); busy(false); await detect();
-  } catch (e) { showError("Could not load a sample: " + e.message); busy(false); }
-};
-
-$("b-run").onclick = () => detect();
-
-async function detect() {
-  showError("");
-  if (!state.image) return showError("Choose a board image first (or load a random test sample).");
-  if (state.mode === "scan" && !state.template) return showError("Scan mode needs a golden template image.");
-  busy(true);
-  try {
-    const body = { mode: state.mode, image: state.image, template: state.template, truth: state.truth,
-                   conf: Number($("conf").value), scale: state.scale ?? Number($("scale").value) };
-    const r = await fetch("/api/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error);
-    $("out").innerHTML = `<img src="${d.annotated}" alt="detections">`;
-    let s = `${d.detections.length} defect${d.detections.length === 1 ? "" : "s"} found · ${d.ms} ms`;
-    if (state.truth) s += ` · ${state.truth.length} labelled in this test sample`;
-    $("summary").textContent = s;
-    $("tbl").hidden = d.detections.length === 0;
-    $("tbl").querySelector("tbody").innerHTML = d.detections.map((x, i) =>
-      `<tr><td>${i + 1}</td><td>${x.class}</td><td class="num">${x.confidence.toFixed(2)}</td><td class="num">${x.box.join(", ")}</td></tr>`).join("");
-  } catch (e) { showError("Detection failed: " + e.message); }
-  busy(false);
-}
-
-setMode("scan");
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),f3=x=>x==null?'—':Number(x).toFixed(3);let resultsLoaded=false,statusLoaded=false;
+function show(view){for(const v of ['results','detect']){$('view-'+v).classList.toggle('active',v===view);$('nav-'+v).classList.toggle('active',v===view)}if(view==='results'&&!resultsLoaded)loadResults();if(view==='detect'&&!statusLoaded)loadStatus()}$('nav-results').onclick=()=>show('results');$('nav-detect').onclick=()=>show('detect');
+function card(label,val,sub){return `<div class="card"><div class="label">${label}</div><div class="value">${val}</div><div class="sub">${sub}</div></div>`}
+function metrics(m){return `<div class="cards">${card('Test mAP @50',f3(m.mAP50),'Detection accuracy at IoU ≥ 0.50')}${card('Test mAP @50–95',f3(m['mAP50-95']),'Average across stricter IoU thresholds')}${card('Precision',f3(m.precision),'Predictions that are correct')}${card('Recall',f3(m.recall),'Known defects detected')}</div>`}
+function modelPanel(title,tag,m,t,description){if(!m)return '';const cls=m.per_class||{},rows=Object.entries(cls).map(([n,c])=>`<div class="meter"><span>${esc(n)}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,(c.AP50||0)*100))}%"></div></div><span class="num">${f3(c.AP50)}</span></div>`).join('');return `<div class="panel"><div class="model-head"><h3>${title}</h3><span class="tag">${tag}</span></div><div class="sub">${description}</div><div style="margin-top:17px">${rows}</div><div class="facts"><div class="fact"><b>${t?.epochs_run??'—'} <span>epochs</span></b><span>Training run</span></div><div class="fact"><b>${t?.train_minutes!=null?t.train_minutes+' min':'—'}</b><span>Training time</span></div><div class="fact"><b>${t?.best_epoch??'—'}</b><span>Best validation epoch</span></div><div class="fact"><b>${f3(m.mAP50)}</b><span>Held-out test mAP@50</span></div></div></div>`}
+function experimentTable(xs){return `<div class="panel experiment"><div class="section-head" style="margin:0 0 10px"><h2>Experiment history</h2><span>Held-out test split</span></div><div class="table-wrap"><table class="table"><thead><tr><th>Run</th><th>Experiment</th><th>Dataset</th><th>mAP@50</th><th>mAP@50–95</th><th>Precision</th><th>Recall</th><th>Training</th></tr></thead><tbody>${xs.map(x=>`<tr class="${x.id==='E-final'||x.id==='E05'?'final':''}"><td>${esc(x.id)}</td><td>${esc(x.description)}</td><td>${esc(x.dataset)}</td><td>${f3(x.mAP50)}</td><td>${f3(x['mAP50-95'])}</td><td>${f3(x.precision)}</td><td>${f3(x.recall)}</td><td>${x.train_minutes==null?'—':x.train_minutes+'m'}</td></tr>`).join('')}</tbody></table></div><p class="hint">The final scan model uses a golden template and its difference image as input. The photo model was trained and evaluated separately on colour boards.</p></div>`}
+async function loadResults(){resultsLoaded=true;try{const r=await fetch('/api/results'),d=await r.json();if(!r.ok)throw Error(d.error||r.status);const scan=d.models.scan,photo=d.models.photo;let html=`<div class="section-head"><h2>Held-out model performance</h2><span>Six PCB defect classes</span></div>${metrics(scan.metrics)}<div class="columns">${modelPanel('Scan + template model','DEEPPBC · FINAL',scan.metrics,scan.train,'Reference-aware model evaluated on the DeepPCB test set.')}${modelPanel('Colour photo model','PKU · FINAL',photo.metrics,photo.train,'Colour model evaluated on unseen PKU board layouts.')}</div><div class="section-head"><h2>Training and testing runs</h2><span>Metrics from results/</span></div>${experimentTable(d.experiments||[])}`;$('results-body').innerHTML=html}catch(e){$('results-body').innerHTML=`<div class="error">Could not load saved results: ${esc(e.message)}</div>`}}
+const state={mode:'scan',image:null,template:null,truth:null,scale:null,name:null};const hints={scan:['Binarized scan compared with a golden reference.','Grayscale scan, usually 640 × 640'],photo:['Colour photo is tiled before detection.','Colour image of a whole board']};
+async function loadStatus(){statusLoaded=true;try{const r=await fetch('/api/status'),s=await r.json(),notes=[];if(!s.ml_installed)notes.push('Detection needs torch, ultralytics and OpenCV installed in the Python environment.');for(const mode of ['scan','photo'])if(!s.models[mode])notes.push(`Missing ${mode} model weights. Expected at ${s.expected_weights[mode]}.`);$('detect-notice').innerHTML=notes.length?`<div class="notice">${notes.map(esc).join('<br>')}</div>`:''}catch{}}
+function renderThumbs(){const a=[];if(state.image)a.push(`<figure><img src="${state.image}" alt="Board preview"><figcaption>${esc(state.name||'Board image')}</figcaption></figure>`);if(state.mode==='scan'&&state.template)a.push(`<figure><img src="${state.template}" alt="Template preview"><figcaption>Golden template</figcaption></figure>`);$('thumbs').innerHTML=a.join('')}
+function clearInputs(){Object.assign(state,{image:null,template:null,truth:null,scale:null,name:null});$('f-image').value='';$('f-template').value='';renderThumbs()}
+function setMode(m){state.mode=m;$('m-scan').classList.toggle('active',m==='scan');$('m-photo').classList.toggle('active',m==='photo');$('tpl-block').hidden=m!=='scan';$('scale-block').hidden=m!=='photo';$('mode-hint').textContent=hints[m][0];$('img-hint').textContent=hints[m][1];clearInputs()}$('m-scan').onclick=()=>setMode('scan');$('m-photo').onclick=()=>setMode('photo');
+const readFile=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});$('f-image').onchange=async e=>{if(e.target.files[0]){state.image=await readFile(e.target.files[0]);state.truth=null;state.scale=null;state.name=e.target.files[0].name;renderThumbs()}};$('f-template').onchange=async e=>{if(e.target.files[0]){state.template=await readFile(e.target.files[0]);state.truth=null;renderThumbs()}};$('conf').oninput=e=>$('conf-val').textContent=Number(e.target.value).toFixed(2);
+function error(msg){$('err').innerHTML=msg?`<div class="error">${esc(msg)}</div>`:''}function busy(on){$('b-run').disabled=on;$('b-sample').disabled=on;$('b-run').textContent=on?'Inspecting…':'Run inspection'}
+$('b-sample').onclick=async()=>{error('');busy(true);try{const r=await fetch(`/api/sample?kind=${state.mode}`),d=await r.json();if(!r.ok)throw Error(d.error);Object.assign(state,{image:d.image,template:d.template||null,truth:d.truth,scale:d.scale??null,name:d.name});$('f-image').value='';$('f-template').value='';renderThumbs();await detect()}catch(e){error('Could not load a test sample: '+e.message)}finally{busy(false)}};$('b-run').onclick=detect;
+async function detect(){error('');if(!state.image)return error('Choose a board image or load a test sample first.');if(state.mode==='scan'&&!state.template)return error('Scan + template mode needs an aligned golden template.');busy(true);try{const body={mode:state.mode,image:state.image,template:state.template,truth:state.truth,conf:Number($('conf').value),scale:state.scale??Number($('scale').value)},r=await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),d=await r.json();if(!r.ok)throw Error(d.error);$('out').innerHTML=`<img class="out" src="${d.annotated}" alt="PCB with defect detections" onclick="openModal(this.src)">`;$('summary').textContent=`${d.detections.length} defect${d.detections.length===1?'':'s'} detected · ${d.ms} ms · ${d.device}${state.truth?` · ${state.truth.length} labelled defects`:''}`;$('tbl').hidden=!d.detections.length;$('tbl').querySelector('tbody').innerHTML=d.detections.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.class)}</td><td>${Number(x.confidence).toFixed(2)}</td><td>${x.box.join(', ')}</td></tr>`).join('')}catch(e){error('Inspection failed: '+e.message)}finally{busy(false)}}
+function openModal(src){$('modal-img').src=src;$('modal').classList.add('open')}$('modal').onclick=()=>$('modal').classList.remove('open');setMode('scan');loadResults();
+</script></body></html>
