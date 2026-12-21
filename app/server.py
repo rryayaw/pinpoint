@@ -1,26 +1,27 @@
-"""PinPoint: local web app (Python standard library server, no extra web packages).
+"""PinPoint web app (Python standard library server, no extra web packages).
 
 Run from the project root:
   source env.sh && python app/server.py        # then open http://127.0.0.1:8765
   (Windows: activate your venv, then `python app\\server.py`)
+The same Handler also runs on Vercel through api/index.py (see vercel.json).
 
 Two pages
-  Results  training and test results of every experiment, read from results/ (works without
-           torch/ultralytics installed)
+  Results  training and test results of every experiment, read from results/
   Detect   upload your own image and run a trained model on it
-             scan   binarized scan + golden template -> reference-aware model (deeppcb_final.pt)
-             photo  colour photo of a board, tiled    -> colour model           (pku_final.pt)
-           "Random test sample" loads an image from the local test sets (data/yolo/...), and its
-           ground-truth boxes are drawn in green next to the predictions (red).
+             scan   binarized scan + golden template -> reference-aware model (deeppcb_final.onnx)
+             photo  colour photo of a board, tiled    -> colour model           (pku_final.onnx)
+           "Random test sample" loads an image from the test sets (data/yolo/... if prepared,
+           else the small set in app/samples/), and its ground-truth boxes are drawn in green
+           next to the predictions (red).
 
-Device: CUDA if available, else Apple MPS, else CPU. Override with PINPOINT_DEVICE=cpu (or cuda:0, mps).
-Only listens on 127.0.0.1; nothing leaves the machine.
+Inference runs the exported ONNX models on the CPU with onnxruntime (src/onnx_detect.py), which
+gives the same boxes as the .pt models. Locally it only listens on 127.0.0.1.
 """
 import base64
 import csv
 import importlib.util
+import io
 import json
-import os
 import random
 import sys
 import threading
@@ -33,13 +34,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 NAMES = ["open", "short", "mousebite", "spur", "copper", "pin-hole"]
-WEIGHTS = {
-    "scan": [ROOT / "results/E-final/deeppcb_final.pt", ROOT / "runs/E-final/weights/last.pt"],
-    "photo": [ROOT / "results/E-final/pku_final.pt", ROOT / "runs/E05/weights/best.pt"],
-}
+WEIGHTS = {"scan": ROOT / "results/E-final/deeppcb_final.onnx", "photo": ROOT / "results/E-final/pku_final.onnx"}
 RESULTS = ROOT / "results"
-DEEPPCB = ROOT / "data/yolo/deeppcb"
-PKU_FULL = ROOT / "data/yolo/pku/full_test"
+SAMPLES = ROOT / "app/samples"  # small copy of the test sets, made by src/export_demo_samples.py
+DEEPPCB = next((d for d in (ROOT / "data/yolo/deeppcb", SAMPLES / "deeppcb") if d.exists()), SAMPLES / "deeppcb")
+PKU_FULL = next((d for d in (ROOT / "data/yolo/pku/full_test", SAMPLES / "pku") if d.exists()), SAMPLES / "pku")
 HOST, PORT = "127.0.0.1", 8765
 MAX_BODY = 60 * 1024 * 1024  # uploads arrive as base64 data URLs
 IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
@@ -58,58 +57,47 @@ EXPERIMENTS = [
 ]
 FINAL = {"scan": "E-final", "photo": "E05"}
 
-_models, _device, _lock = {}, None, threading.Lock()
+_models, _lock = {}, threading.Lock()
 
 
 # ---------- model + inference ----------
 
-def device():
-    global _device
-    if _device is None:
-        import torch
-        _device = os.environ.get("PINPOINT_DEVICE") or (
-            "cuda:0" if torch.cuda.is_available()
-            else "mps" if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available()
-            else "cpu")
-    return _device
-
-
-def weights_path(mode):
-    return next((p for p in WEIGHTS[mode] if p.exists()), None)
-
-
 def model(mode):
     with _lock:  # ThreadingHTTPServer: load each model once
         if mode not in _models:
-            path = weights_path(mode)
-            if path is None:
+            if not WEIGHTS[mode].exists():
                 raise FileNotFoundError(
                     f"no weights for '{mode}' mode. Put the file at "
-                    f"{WEIGHTS[mode][0].relative_to(ROOT).as_posix()} (see results/E-final/MODEL_CARD.md, Reproduce)")
-            from ultralytics import YOLO
-            _models[mode] = YOLO(str(path))
+                    f"{WEIGHTS[mode].relative_to(ROOT).as_posix()} (see results/E-final/MODEL_CARD.md, Reproduce)")
+            from onnx_detect import Detector
+            _models[mode] = Detector(WEIGHTS[mode])
         return _models[mode]
 
 
-def decode(data_url, grayscale=False):
-    import cv2
-    import numpy as np
-    raw = base64.b64decode(data_url.split(",", 1)[-1])
-    img = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_GRAYSCALE if grayscale else cv2.IMREAD_COLOR)
-    if img is None:
-        raise ValueError("could not read the image (use PNG, JPEG or BMP)")
-    return img
+def decode(data_url):
+    from PIL import Image, ImageOps
+    try:
+        img = Image.open(io.BytesIO(base64.b64decode(data_url.split(",", 1)[-1])))
+        img.load()
+        return ImageOps.exif_transpose(img)  # phone photos: apply the EXIF rotation, as OpenCV does
+    except Exception:
+        raise ValueError("could not read the image (use PNG, JPEG or BMP)") from None
 
 
-def encode(img, ext=".jpg"):
-    import cv2
-    ok, buf = cv2.imencode(ext, img, [cv2.IMWRITE_JPEG_QUALITY, 90] if ext == ".jpg" else [])
-    return f"data:{IMAGE_TYPES[ext]};base64," + base64.b64encode(buf).decode()
+def encode(img):
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=90)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def file_url(path):
+    return f"data:{IMAGE_TYPES[path.suffix.lower()]};base64," + base64.b64encode(path.read_bytes()).decode()
 
 
 def run(req):
-    import cv2
-    from pku_analysis import predict_board  # tiling + merge
+    import numpy as np
+    from onnx_detect import predict_board  # tiling + merge
+    from PIL import Image, ImageDraw, ImageFont
 
     mode = req.get("mode")
     if mode not in WEIGHTS:
@@ -117,47 +105,51 @@ def run(req):
     if not req.get("image"):
         raise ValueError("no image")
     conf = min(max(float(req.get("conf", 0.25)), 0.01), 0.99)
-    net, dev = model(mode), device()
+    net = model(mode)
     t0 = time.perf_counter()
     if mode == "scan":
         if not req.get("template"):
             raise ValueError("scan mode needs a golden template image")
-        test = decode(req["image"], grayscale=True)
-        temp = decode(req["template"], grayscale=True)
-        if temp.shape != test.shape:
-            temp = cv2.resize(temp, (test.shape[1], test.shape[0]))
-        x = cv2.merge([test, temp, cv2.absdiff(test, temp)])
-        r = net.predict(x, conf=conf, device=dev, verbose=False)[0].boxes
-        dets = [(int(c), float(s), b.tolist()) for c, s, b in zip(r.cls, r.conf, r.xyxy.cpu())]
-        vis, k = cv2.cvtColor(test, cv2.COLOR_GRAY2BGR), 1.0
+        test = decode(req["image"]).convert("L")
+        temp = decode(req["template"]).convert("L")
+        if temp.size != test.size:
+            temp = temp.resize(test.size, Image.BILINEAR)
+        t, g = np.asarray(test), np.asarray(temp)
+        diff = np.abs(t.astype(np.int16) - g).astype(np.uint8)
+        # trained on cv2.merge([test, template, diff]) read as BGR, so the RGB input is [diff, template, test]
+        b, s, c = net.predict(np.dstack([diff, g, t]), conf)
+        dets = [(int(ci), float(si), bi.tolist()) for ci, si, bi in zip(c, s, b)]
+        vis, k = test.convert("RGB"), 1.0
     else:
-        img = decode(req["image"])
+        vis = decode(req["image"]).convert("RGB")
         scale = min(max(float(req.get("scale", 0.5)), 0.05), 2.0)
-        small = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
-        dets = predict_board(net, small, conf, device=dev)
-        vis, k = img, 1 / scale
+        size = (max(1, round(vis.width * scale)), max(1, round(vis.height * scale)))
+        small = vis.resize(size, Image.BOX if scale < 1 else Image.BILINEAR)  # BOX = area average
+        dets = predict_board(net, np.asarray(small), conf)
+        k = 1 / scale
     ms = (time.perf_counter() - t0) * 1000
 
-    thick = max(2, round(max(vis.shape[:2]) / 400))
+    draw = ImageDraw.Draw(vis)
+    thick = max(2, round(max(vis.size) / 400))
+    font = ImageFont.load_default(size=6 * thick)
     for b in req.get("truth") or []:  # ground truth for samples, green
-        cv2.rectangle(vis, (int(b[1]), int(b[2])), (int(b[3]), int(b[4])), (0, 200, 0), thick + 1)
+        draw.rectangle([int(v) for v in b[1:5]], outline=(0, 200, 0), width=thick + 1)
     out = []
     for c, s, b in sorted(dets, key=lambda d: -d[1]):
         x1, y1, x2, y2 = (int(v * k) for v in b)
-        cv2.rectangle(vis, (x1, y1), (x2, y2), (0, 0, 255), thick)
-        cv2.putText(vis, f"{len(out) + 1} {NAMES[c]} {s:.2f}", (x1, max(14, y1 - 5)), cv2.FONT_HERSHEY_SIMPLEX,
-                    0.25 * thick, (0, 0, 255), max(1, thick // 2))
+        draw.rectangle([x1, y1, x2, y2], outline=(255, 0, 0), width=thick)
+        draw.text((x1, max(14, y1 - 5)), f"{len(out) + 1} {NAMES[c]} {s:.2f}", fill=(255, 0, 0), font=font, anchor="ls")
         out.append({"class": NAMES[c], "confidence": round(s, 3), "box": [x1, y1, x2, y2]})
-    return {"annotated": encode(vis), "detections": out, "ms": round(ms, 1), "device": dev,
-            "size": [int(vis.shape[1]), int(vis.shape[0])]}
+    return {"annotated": encode(vis), "detections": out, "ms": round(ms, 1), "device": "cpu (onnxruntime)",
+            "size": [vis.width, vis.height]}
 
 
 def sample(kind):
-    """A random test image from the local datasets, with its ground-truth boxes in pixels."""
-    import cv2
+    """A random test image from the test sets, with its ground-truth boxes in pixels."""
     if kind == "scan":
         if not (DEEPPCB / "manifest.csv").exists():
-            raise FileNotFoundError("DeepPCB test set not found in data/yolo/deeppcb (run src/prepare_deeppcb.py)")
+            raise FileNotFoundError("DeepPCB test set not found in data/yolo/deeppcb or app/samples "
+                                    "(run src/prepare_deeppcb.py)")
         with open(DEEPPCB / "manifest.csv", newline="") as f:
             rows = [m for m in csv.DictReader(f) if m["split"] == "test"]
         m = random.choice(rows)
@@ -167,24 +159,24 @@ def sample(kind):
                 c, cx, cy, w, h = map(float, line.split())
                 truth.append([int(c), (cx - w / 2) * 640, (cy - h / 2) * 640, (cx + w / 2) * 640, (cy + h / 2) * 640])
         return {"mode": "scan", "name": m["id"], "truth": truth,
-                "image": encode(cv2.imread(str(DEEPPCB / m["image"])), ".png"),
-                "template": encode(cv2.imread(str(DEEPPCB / m["template"])), ".png")}
+                "image": file_url(DEEPPCB / m["image"]), "template": file_url(DEEPPCB / m["template"])}
     boards = sorted(PKU_FULL.glob("*.jpg"))
     if not boards:
-        raise FileNotFoundError("PKU test boards not found in data/yolo/pku/full_test (run src/prepare_pku.py)")
+        raise FileNotFoundError("PKU test boards not found in data/yolo/pku/full_test or app/samples "
+                                "(run src/prepare_pku.py)")
     jpg = random.choice(boards)
     truth = [[int(v[0]), *map(float, v[1:])] for v in
              (l.split() for l in jpg.with_suffix(".txt").read_text().splitlines() if l.strip())]
     # full_test boards are already downscaled x0.5, so send them as-is with scale 1.0
-    return {"mode": "photo", "name": jpg.stem, "truth": truth, "scale": 1.0,
-            "image": encode(cv2.imread(str(jpg)))}
+    return {"mode": "photo", "name": jpg.stem, "truth": truth, "scale": 1.0, "image": file_url(jpg)}
 
 
 def status():
+    rel = {m: p.relative_to(ROOT).as_posix() for m, p in WEIGHTS.items()}
     return {
-        "ml_installed": all(importlib.util.find_spec(m) is not None for m in ("ultralytics", "cv2", "torch")),
-        "models": {m: (p.relative_to(ROOT).as_posix() if (p := weights_path(m)) else None) for m in WEIGHTS},
-        "expected_weights": {m: WEIGHTS[m][0].relative_to(ROOT).as_posix() for m in WEIGHTS},
+        "ml_installed": all(importlib.util.find_spec(m) is not None for m in ("onnxruntime", "PIL", "numpy")),
+        "models": {m: rel[m] if WEIGHTS[m].exists() else None for m in WEIGHTS},
+        "expected_weights": rel,
     }
 
 

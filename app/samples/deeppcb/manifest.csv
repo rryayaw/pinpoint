@@ -1,0 +1,17 @@
+split,group,id,seen_layout,image,template,label,n_boxes
+test,group12000,12000136,False,images/test/12000136.jpg,templates/test/12000136.jpg,labels/test/12000136.txt,6
+test,group12000,12000155,False,images/test/12000155.jpg,templates/test/12000155.jpg,labels/test/12000155.txt,7
+test,group12100,12100006,False,images/test/12100006.jpg,templates/test/12100006.jpg,labels/test/12100006.txt,7
+test,group12100,12100019,False,images/test/12100019.jpg,templates/test/12100019.jpg,labels/test/12100019.txt,8
+test,group12300,12300060,False,images/test/12300060.jpg,templates/test/12300060.jpg,labels/test/12300060.txt,6
+test,group12300,12300073,False,images/test/12300073.jpg,templates/test/12300073.jpg,labels/test/12300073.txt,7
+test,group12300,12300126,False,images/test/12300126.jpg,templates/test/12300126.jpg,labels/test/12300126.txt,6
+test,group12300,12300134,False,images/test/12300134.jpg,templates/test/12300134.jpg,labels/test/12300134.txt,6
+test,group12300,12300217,False,images/test/12300217.jpg,templates/test/12300217.jpg,labels/test/12300217.txt,7
+test,group12300,12300232,False,images/test/12300232.jpg,templates/test/12300232.jpg,labels/test/12300232.txt,5
+test,group20085,20085311,True,images/test/20085311.jpg,templates/test/20085311.jpg,labels/test/20085311.txt,2
+test,group44000,44000025,True,images/test/44000025.jpg,templates/test/44000025.jpg,labels/test/44000025.txt,8
+test,group44000,44000049,True,images/test/44000049.jpg,templates/test/44000049.jpg,labels/test/44000049.txt,6
+test,group90100,90100033,False,images/test/90100033.jpg,templates/test/90100033.jpg,labels/test/90100033.txt,6
+test,group90100,90100045,False,images/test/90100045.jpg,templates/test/90100045.jpg,labels/test/90100045.txt,6
+test,group90100,90100054,False,images/test/90100054.jpg,templates/test/90100054.jpg,labels/test/90100054.txt,8
