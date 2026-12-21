@@ -16,6 +16,7 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# Vercel (local project link and build output)
+# Vercel (local project link, its token in .env.local, build output)
 .vercel/
+.env*
 /public/
