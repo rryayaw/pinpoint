@@ -1,0 +1,15 @@
+# Upload only what the web app needs (Vercel reads this, git does not).
+# The ONNX weights are uploaded from results/E-final even though git ignores them.
+/*
+!/vercel.json
+!/api
+!/app
+!/results
+!/src
+/src/*
+!/src/onnx_detect.py
+!/src/tiling.py
+/results/**/*.png
+/results/**/*.jpg
+/results/**/*.pt
+__pycache__
