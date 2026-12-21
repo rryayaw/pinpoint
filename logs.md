@@ -11,7 +11,8 @@ How to use this file:
 
 - **Phase:** all phases (0–6) ✅ done 2026-12-08. See **Closing summary** below.
 - **Working on:** nothing; the project is ready for the report.
-- **Next action (optional):** try the local demo app (`python app/server.py`); optional extras from Ideas (E07 random-split inflation, larger val set, SAHI).
+- **Live demo:** https://pinpoint-seven-chi.vercel.app (Vercel, deployed 2026-12-21; redeploy with `npx vercel --prod`).
+- **Next action (optional):** try the demo app (online, or locally with `python app/server.py`); optional extras from Ideas (E07 random-split inflation, larger val set, SAHI).
 - **Blockers / open questions:** none.
 
 ## Closing summary (2026-12-08)
@@ -52,6 +53,7 @@ Note (2026-12-08): all mAP50-95 values above were re-scored with `rect=False` (s
 
 | Date | Decision | Why | Alternatives considered |
 |---|---|---|---|
+| 2026-12-21 | **Web app deployed on Vercel** (https://pinpoint-seven-chi.vercel.app), running the ONNX exports with onnxruntime on CPU (`src/onnx_detect.py`) instead of PyTorch. Deployed from this machine with the CLI (the weights stay out of git; git-triggered deploys are off); function region sin1 | PyTorch (~600 MB) does not fit Vercel's 225 MB function limit; onnxruntime + NumPy + Pillow is ~150 MB and gives identical boxes. sin1 cut a warm inspection from ~2.7 s to ~0.7 s round trip from here | Hugging Face Space or a container host running PyTorch; in-browser inference (onnxruntime-web); committing the ONNX files for push-to-deploy |
 | 2026-12-10 | **Project name: PinPoint.** Repo renamed to https://github.com/rryayaw/pinpoint and kept **private** | Chosen by the user | Golden Board, Via Negativa, TraceGuard, Mousebite, OpenShort, Copper Cop, Spot the Difference |
 | 2026-12-08 | E07 (random-split inflation) skipped | Optional in the plan; each PKU run costs 50–70 min on the Mac, and the board-disjoint result already answers the main question | Run it (≈ 1 h) |
 | 2026-12-08 | **Colour model = E05** (by the frozen rule: higher PKU val mAP50, 0.969 vs 0.966), even though E06 later scored higher on test | Changing the pick after seeing test would be test-set selection; the difference is reported as a finding instead | Switch to E06 |
@@ -83,6 +85,7 @@ Note (2026-12-08): all mAP50-95 values above were re-scored with `rect=False` (s
 
 | Date | What changed | Why |
 |---|---|---|
+| 2026-12-21 | `app/server.py` now runs the `.onnx` models via `src/onnx_detect.py` and Pillow (no PyTorch/OpenCV at runtime); "Load test sample" falls back to `app/samples/` (16 DeepPCB test pairs + 3 PKU boards, `src/export_demo_samples.py`); `api/` + `vercel.json` for Vercel | To put the demo online. Check vs the `.pt` models on CPU: 649/649 identical boxes on 100 DeepPCB test pairs, 20/20 on the 3 PKU boards. NMS IoU must be 0.5 (Ultralytics 8.4 predict default, not 0.7) to match |
 | 2026-12-10 | Added `app/` (local web demo: `server.py` on Python's standard-library HTTP server + a single `index.html`) | User asked for a bare-minimum frontend to test the models; no new dependencies. Smoke test: random DeepPCB sample 9/9 and 6/6 defects, PKU board 11 5/5 |
 | 2026-12-08 | `evaluate.py` and `analyze.py` validate with `rect=False`; all models re-scored (`19fc57f`) | Ultralytics' default rect validation pads square 640 px inputs to 672 px, which lowered mAP50-95 by 0.02–0.07 (mAP50 ≤ 0.004). Found because the ONNX export (which always validates without rect) scored 0.792 vs 0.721 for the same weights |
 | 2026-12-08 | Phase 6 colour model is E05 as trained (no train+val retrain); ONNX export added `onnx`, `onnxruntime`, `onnxslim` to the lock file | See Decisions; the export needs them |

@@ -26,9 +26,12 @@ All phases done (2026-12-08). Final models and numbers: [results/E-final/MODEL_C
 ![summary](results/E-final/summary.png)
 
 ## Try it
+**Web demo (online):** https://pinpoint-seven-chi.vercel.app
+
 **Web demo (local):** `source env.sh && python app/server.py`, then open http://127.0.0.1:8765.
-Pick *Scan + template* or *Colour photo*, then press **Random test sample** (true defects in green, predictions in red)
-or upload your own images. Standard library server, no extra packages; it only listens on 127.0.0.1.
+Pick *Scan + template* or *Colour photo*, then press **Load test sample** (true defects in green, predictions in red)
+or upload your own images. Standard-library server; it runs the ONNX exports on the CPU with onnxruntime
+(`src/onnx_detect.py`, same boxes as the `.pt` models) and only listens on 127.0.0.1.
 
 Command line:
 ```bash
@@ -39,6 +42,16 @@ python src/predict.py --weights results/E-final/deeppcb_final.pt --image scan.jp
 python src/predict.py --weights results/E-final/pku_final.pt --image board.jpg
 ```
 The weight files are not committed; the model card's *Reproduce* section rebuilds them.
+
+## Deploy (Vercel)
+The online demo is the same `app/server.py`, run as a Vercel Python function (`api/index.py`, `vercel.json`).
+It needs only `api/requirements.txt` (numpy, onnxruntime, pillow); PyTorch would not fit.
+`.vercelignore` uploads just the app, the results JSON, the bundled samples in `app/samples/` and the two
+`.onnx` files from `results/E-final/`. Because the weights are not in git, deploy from a machine that has them:
+```bash
+npx vercel --prod        # project rryayaws-projects/pinpoint, function region sin1
+```
+Pushes to GitHub do not deploy (that build would have no weights).
 
 ## Setup (macOS, Apple Silicon)
 Everything (Python, venv, caches, data, runs) stays inside this folder.
@@ -65,7 +78,8 @@ Run all commands from the project root. `data/`, `.venv/`, `.cache/`, `runs/` an
 ## Layout
 ```
 src/        scripts (download, prepare, train, evaluate, analyze, predict)
-app/        minimal local web demo (server.py + index.html)
+app/        web demo (server.py + index.html, samples/ for "Load test sample")
+api/        Vercel entry point for the web demo
 configs/    Ultralytics dataset YAMLs
 results/    one small folder per experiment (metrics, figures), committed
 ```
@@ -73,7 +87,8 @@ results/    one small folder per experiment (metrics, figures), committed
 ## Credits
 - **DeepPCB** dataset: Tang et al., "Online PCB Defect Detector on a New PCB Defect Dataset", 2019,
   https://github.com/tangsanli5201/DeepPCB (MIT License, © 2018 tangsanli5201).
-  The sample images in `results/E00_data_check/` are derived from it.
+  The sample images in `results/E00_data_check/` are derived from it, and `app/samples/deeppcb/` holds 16 of its test pairs.
 - **PKU-Market-PCB** (Peking University), via the Hugging Face mirror `KeenForgeAI/PKU-Market-PCB-corrected`;
-  no upstream licence stated, used for research only. Small result figures in `results/E04*`–`E06` are derived from it.
+  no upstream licence stated, used for research only. Small result figures in `results/E04*`–`E06` are derived from it,
+  and `app/samples/pku/` holds its 3 test boards (downscaled ×0.5) for the demo.
 - **Ultralytics YOLO11**: https://github.com/ultralytics/ultralytics (AGPL-3.0).
