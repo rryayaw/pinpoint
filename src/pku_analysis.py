@@ -22,18 +22,12 @@ import cv2
 import numpy as np
 import torch
 import torchvision
+from tiling import TILE, starts
 from ultralytics import YOLO
 
 ROOT = Path(__file__).resolve().parents[1]
 PKU = ROOT / "data" / "yolo" / "pku"
 NAMES = ["open", "short", "mousebite", "spur", "copper", "pin-hole"]
-TILE, STRIDE = 640, 512
-
-
-def starts(length):
-    if length <= TILE:
-        return [0]
-    return list(range(0, length - TILE, STRIDE)) + [length - TILE]
 
 
 def iou(a, b):
